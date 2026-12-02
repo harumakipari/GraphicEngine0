@@ -193,6 +193,7 @@ public:
 
     void SetIsUseCinematic(const bool useCinematic) { this->useCinematic = useCinematic; }
     void SetDebugInputEnabled(const bool enabled) { cinematicCameraDebugInputEnabled = enabled; }
+    void SyncYawPitchFromOwnerRotation();
     void CutToPose(const CameraPose& pose);
     void BlendToPose(const CameraPose& pose, float duration);
     bool IsBlending() const { return poseBlending; }

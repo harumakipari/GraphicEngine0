@@ -63,7 +63,6 @@ const std::vector<std::string> lightDisplayOrder =
     "PaintingLight",
 };
 
-
 std::unordered_map<std::string, const char*> lightDisplayNames =
 {
     {"CandleChandelier", U8("キャンドルシャンデリア")},

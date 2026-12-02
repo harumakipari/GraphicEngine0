@@ -19,6 +19,12 @@ struct CameraState
     float yaw = 0;
     float pitch = 0;
     float fov = 0;
+
+    // CameraState is populated only when the CinemaCamera was the render camera.
+    bool isValid = false;
+
+    // Runtime-only compatibility marker for JSON written before isValid existed.
+    bool isLegacyFormat = false;
 };
 
 struct SceneState
@@ -64,6 +70,10 @@ struct SceneState
         }
 
         // --- Camera ---
+        // savedState is reused by SceneEditor, so clear camera data when the
+        // current render camera is not a CinemaCamera.
+        camera = {};
+        cameraBookmarks.clear();
         if (auto cam = scene->GetCameraManager()->GetRenderCamera(scene))
         {
             if (auto cinemaComp = dynamic_cast<CinematicCameraComponent*>(cam->GetCameraComponent()))
@@ -77,6 +87,7 @@ struct SceneState
 
                 // ブックマークも保存
                 cameraBookmarks = cinemaComp->bookmarks;
+                camera.isValid = true;
             }
         }
     }
@@ -116,20 +127,38 @@ struct SceneState
             }
         }
 
-        // --- Camera ---
-        if (auto cam = scene->GetCameraManager()->GetRenderCamera(scene))
+        // --- CinemaCamera ---
+        // CameraState used to be emitted even when it had not been captured
+        // from CinemaCamera. In that legacy case actorStates is authoritative
+        // for the CinemaCamera pose.
+        if (const auto cinemaCamera = scene->GetActorManager()->GetActorOfType<CinemaCamera>())
         {
-            if (auto cinemaComp = dynamic_cast<CinematicCameraComponent*>(cam->GetCameraComponent()))
+            if (auto cinemaComp = dynamic_cast<CinematicCameraComponent*>(cinemaCamera->GetCameraComponent()))
             {
-                cinemaComp->GetOwner()->SetPosition(camera.position);
-                cinemaComp->GetOwner()->SetQuaternionRotation(camera.rotation);
-                cinemaComp->SetFov(camera.fov);
-                // ブックマークも復元
-                cinemaComp->SetYaw(camera.yaw);
-                cinemaComp->SetPitch(camera.pitch);
+                if (camera.isValid)
+                {
+                    cinemaComp->GetOwner()->SetPosition(camera.position);
+                    cinemaComp->GetOwner()->SetQuaternionRotation(camera.rotation);
+                    cinemaComp->SetFov(camera.fov);
+                    cinemaComp->SetYaw(camera.yaw);
+                    cinemaComp->SetPitch(camera.pitch);
+                    cinemaComp->UpdateRotationFromYawPitch();
+                }
+                else
+                {
+                    // actorStates has already restored cinemaCam's rotation.
+                    // Keep legacy FOV when it is plausibly valid, but never
+                    // let an uncaptured default FOV overwrite the current one.
+                    if (camera.isLegacyFormat && camera.fov > 0.0f &&
+                        camera.fov <= DirectX::XM_PI)
+                    {
+                        cinemaComp->SetFov(camera.fov);
+                    }
+                    cinemaComp->SyncYawPitchFromOwnerRotation();
+                }
 
-                cinemaComp->UpdateRotationFromYawPitch();
                 cinemaComp->bookmarks = cameraBookmarks;
+                cinemaComp->GetOwner()->UpdateAllComponentTransforms();
             }
         }
     }

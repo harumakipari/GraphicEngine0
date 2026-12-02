@@ -366,6 +366,7 @@ inline void to_json(json& j, const CameraState& c)
         {"yaw", c.yaw},
         {"pitch", c.pitch},
         {"fov", c.fov},
+        {"isValid", c.isValid},
     };
 }
 
@@ -381,6 +382,16 @@ inline void from_json(const json& j, CameraState& c)
     c.yaw = j.at("yaw");
     c.pitch = j.at("pitch");
     c.fov = j.at("fov");
+    if (j.contains("isValid"))
+    {
+        c.isValid = j.at("isValid");
+        c.isLegacyFormat = false;
+    }
+    else
+    {
+        c.isValid = false;
+        c.isLegacyFormat = true;
+    }
 }
 
 inline void to_json(nlohmann::json& j, const CameraBookmark& b)

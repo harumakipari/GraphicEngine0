@@ -573,6 +573,14 @@ void CinematicCameraComponent::SyncYawPitchFromRotation(
                    sqrtf(forwardX * forwardX + forwardZ * forwardZ));
 }
 
+void CinematicCameraComponent::SyncYawPitchFromOwnerRotation()
+{
+    if (const auto owner = GetOwner())
+    {
+        SyncYawPitchFromRotation(owner->GetQuaternionRotation());
+    }
+}
+
 void CinematicCameraComponent::HandleMouseInput(float deltaTime)
 {
     if (!InputSystem::GetInputState("MouseRight"))
