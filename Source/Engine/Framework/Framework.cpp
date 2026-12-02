@@ -128,7 +128,7 @@ bool Framework::Update(float deltaTime)
         Graphics::StylizeWindow(!showEditor);
     }
 
-    if (showEditor && (GetAsyncKeyState(VK_F9) & 1))
+    if (showEditor && InputSystem::GetInputState("F9", InputStateMask::Trigger))
     {
         editorDisplayMode = editorDisplayMode == EditorDisplayMode::MovieEditorOnly
             ? EditorDisplayMode::Normal

@@ -375,6 +375,15 @@ void GameScene::Update(float deltaTime)
         SceneEditor::LoadSceneState("Data/Saves/ScenePresets/" + file, savedState);
         savedState.ApplyScenePreset(Scene::GetCurrentScene());
     }
+    if (InputSystem::GetInputState("8", InputStateMask::Trigger))
+    {
+        // シーンプリセットを設定する
+        SceneEditor::LoadPresetList(); // 更新
+        std::string file = "Adjust.json";
+        static SceneState savedState;
+        SceneEditor::LoadSceneState("Data/Saves/ScenePresets/" + file, savedState);
+        savedState.ApplyScenePreset(Scene::GetCurrentScene());
+    }
 
 //#endif //_DEBUG
 
