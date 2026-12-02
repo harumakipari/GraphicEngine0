@@ -24,87 +24,87 @@ class GruxEnemy :public Enemy
 public:
 	enum class PlayerAttackHitType : uint8_t
 	{
-		Normal,  // 通常攻撃。
-		ComboFinal,  // コンボ最終攻撃。
-		Rush,  // Rush攻撃。
-		RushFinal,  // Rush最終攻撃。
+		Normal,
+		ComboFinal,
+		Rush,
+		RushFinal,
 	};
 
 	enum class DashBTPhase : uint8_t
 	{
-		None,  // 未設定。
-		Setup,  // 準備中。
-		Facing,  // 向き合わせ中。
-		Telegraph,  // 予兆中。
-		Movement,  // 移動中。
-		Knockup,  // Knock up中。
-		InterDashTransition,  // Dash間の遷移中。
-		Recovery  // 硬直中。
+		None,
+		Setup,
+		Facing,
+		Telegraph,
+		Movement,
+		Knockup,
+		InterDashTransition,
+		Recovery
 	};
 
 	enum class DashBTResult : uint8_t
 	{
-		Running,  // 実行中。
-		Complete,  // 完了。
-		Failed  // 失敗。
+		Running,
+		Complete,
+		Failed
 	};
 
 	enum class ChargeBTPhase : uint8_t
 	{
-		None,  // 未設定。
-		Setup,  // 準備中。
-		Facing,  // 向き合わせ中。
-		Telegraph,  // 予兆中。
-		Charging,  // 突進中。
-		Result,  // 結果処理中。
-		Stun,  // スタン中。
-		RecoveryPending,  // 硬直開始待ち。
-		Recovery,  // 硬直中。
-		RecoveryPostconditions  // 硬直後の条件確認中。
+		None,
+		Setup,
+		Facing,
+		Telegraph,
+		Charging,
+		Result,
+		Stun,
+		RecoveryPending,
+		Recovery,
+		RecoveryPostconditions
 	};
 
 	enum class TripleChargePhase : uint8_t
 	{
-		None,  // 未設定。
-		InitialWindup,  // 初回の予備動作中。
-		Charging,  // 突進中。
-		InterChargeTransition,  // Charge間の遷移中。
-		TelegraphHold,  // 予兆の保持中。
-		Completed,  // 完了。
-		Aborted  // 中断。
+		None,
+		InitialWindup,
+		Charging,
+		InterChargeTransition,
+		TelegraphHold,
+		Completed,
+		Aborted
 	};
 
 	enum class ChargeBTStunPhase : uint8_t
 	{
-		None,  // 未設定。
-		Start,  // 開始段階。
-		Loop,  // 継続段階。
-		End  // 終了段階。
+		None,
+		Start,
+		Loop,
+		End
 	};
 
 	enum class ChargeBTStepResult : uint8_t
 	{
-		Running,  // 実行中。
-		Complete,  // 完了。
-		Failed  // 失敗。
+		Running,
+		Complete,
+		Failed
 	};
 
 	enum class RoarStage : uint8_t
 	{
-		None,  // 未設定。
-		Telegraph,  // 予兆中。
-		Shockwave  // 衝撃波の処理中。
+		None,
+		Telegraph,
+		Shockwave
 	};
 
 	enum class PositioningMoveResult : uint8_t
 	{
-		None,  // 未設定。
-		Running,  // 実行中。
-		Arrived,  // 目標に到着。
-		Timeout,  // 時間切れ。
-		Stuck,  // 移動が停滞。
-		InvalidTarget,  // 目標が無効。
-		MaxDistanceReached  // 最大移動距離に到達。
+		None,
+		Running,
+		Arrived,
+		Timeout,
+		Stuck,
+		InvalidTarget,
+		MaxDistanceReached
 	};
 
 	enum class RepositionStrafeDirection : uint8_t
@@ -126,45 +126,45 @@ public:
 
 	enum class TripleJumpPhase : uint8_t
 	{
-		None,  // 未設定。
-		InitialTelegraph,  // 初回の予兆中。
-		Jumping,  // Jump中。
-		InterJumpTransition,  // Jump間の遷移中。
-		Completed,  // 完了。
-		Aborted  // 中断。
+		None,
+		InitialTelegraph,
+		Jumping,
+		InterJumpTransition,
+		Completed,
+		Aborted
 	};
 
 	enum class HpBarVisualProfile : uint8_t
 	{
-		Phase1,  // 第1段階用。
-		Phase2  // 第2段階用。
+		Phase1,
+		Phase2
 	};
 
 	enum class Phase2HpBarPresentationState : uint8_t
 	{
-		Hidden,  // 非表示。
-		RevealingFrame,  // 枠を表示中。
-		WaitingForFill,  // ゲージ表示待ち。
-		Filling,  // ゲージを表示中。
-		Complete,  // 完了。
+		Hidden,
+		RevealingFrame,
+		WaitingForFill,
+		Filling,
+		Complete,
 	};
 
 	enum class FastComboRuntimeState :uint8_t
 	{
-		Attack,  // 攻撃中。
-		InterStageDelay,  // 段間の待機中。
-		InterStageFacing  // 段間の向き合わせ中。
+		Attack,
+		InterStageDelay,
+		InterStageFacing
 	};
 
 	enum class DashTelegraphVisualState :uint8_t
 	{
-		Hidden,  // 非表示。
-		LineExpanding,  // 線を伸ばしている状態。
-		FanFadingIn,  // 扇形をフェードインしている状態。
-		Holding,  // 予兆を保持している状態。
-		DashActive,  // Dash中。
-		FanFlashing,  // 扇形が発光中。
-		FanFadingOut  // 扇形をフェードアウトしている状態。
+		Hidden,
+		LineExpanding,
+		FanFadingIn,
+		Holding,
+		DashActive,
+		FanFlashing,
+		FanFadingOut
 	};
 
 	struct RepositionTargetEvaluation
@@ -254,6 +254,7 @@ public:
 
 	struct PositioningTargetRuntime
 	{
+		DirectX::XMFLOAT3 startPosition{};  // Debug movement start position.
 		DirectX::XMFLOAT3 previousPosition{};  // 前回の位置。
 		float elapsed = 0.0f;  // 移動の経過時間。
 		float traveledDistance = 0.0f;  // 移動済み距離。
@@ -271,6 +272,7 @@ public:
 		float maximumFrameSpeed = 0.0f;
 		bool roomBoundaryBlocked = false;
 		bool sweepBlocked = false;
+		const char* endReason = nullptr;
 	};
 
 	struct StrafeDebugRuntime
@@ -293,7 +295,6 @@ public:
 	};
 
 public:
-	// Actor共通
 	explicit GruxEnemy(const std::string& actorName) :Enemy(actorName) {}
 
 	void Initialize(const Transform& transform)override;
@@ -312,21 +313,14 @@ public:
 	void TakeDamageFromPlayerAttack(int damage, bool isNormalFourthHit, PlayerAttackHitType hitType, const DirectX::XMFLOAT3& hitSourcePosition);
 
 	// UI・HP演出
-	// ボスのHPバーを表示または非表示にする。
 	void SetHpBarVisible(bool visible);
 
-	// HPバーのフェードアウトを開始する。
 	void BeginHpBarFadeOut();
-
-	// HPバーのフェード係数を設定する。
 	void SetHpBarFadeAlpha(float alpha);
-	// 第2段階用HPバーの演出を開始する。
 	void BeginPhase2HpBarPresentation();
 
-	// 第2段階用HPバーの演出を完了する。
 	void CompletePhase2HpBarPresentation();
 
-	// 戦闘フェーズに対応するHPバーの表示を設定する。
 	void SetHpBarVisualProfileForBattlePhase(bool phase2);
 
 	// 戦闘・死亡・Phase2の制御
@@ -387,7 +381,6 @@ public:
 	// フェーズ遷移演出の進行度を設定する。
 	void SetPhaseTransformProgress(float progress);
 
-	// 最大HPを返す。
 	int GetMaxHp() const { return maxHp; }
 
 	// 遅延HP表示が目標値に到達したかを返す。
@@ -396,13 +389,8 @@ public:
 	// フェーズ遷移時に被弾表示を解除する。
 	void ClearDamageFlash() const;
 
-	// フェーズ遷移時に被弾表示を解除する。
 	void ClearDamageVisualsForPhaseTransition() const;
-
-	// Rush中のHP表示を開始する。
 	void BeginRushHpDisplay();
-
-	// Rush中のHP表示を終了する。
 	void EndRushHpDisplay();
 
 	// 命中位置と向きに応じた被弾エフェクトを生成する。
@@ -437,7 +425,6 @@ public:
 	// 攻撃用のヒットボックスを無効にする。
 	void DisableAttackHitBoxes();
 
-	// 現在の攻撃シーケンスIDを返す。
 	uint64_t GetCurrentAttackSequenceId() const { return currentAttackSequenceId; }
 
 	// 攻撃開始履歴を更新し、必要なログとカメラ補正を行う。
@@ -452,24 +439,18 @@ public:
 	// 攻撃種別と段階に対応するアニメーションを再生する。
 	bool PlayAttackStage(BossAttackType type, int stage);
 
-	// 指定名の攻撃アニメーションを再生する。
 	bool PlayAttackAnimationByName(const std::string& animationName);
 
 	// Jump専用のMotionWarp上書きを解除する。
 	void ClearJumpAttackMotionWarpOverride();
 
 	// Dash
-	// Dashを攻撃候補に含められるか判定する。
 	bool CanPlanDashAttack() const;
 
 	// Dash開始に向けた目標位置と実行状態を準備する。
 	bool PrepareDashAttackSetupTarget();
 	bool SelectAttackSetupMoveDirection(const DirectX::XMFLOAT3& target);
-
-	// 準備後にDashを開始できるか判定する。
 	bool CanExecuteDashAttack() const;
-
-	// Dashの予兆と攻撃シーケンスを開始する。
 	bool StartDashAttackTelegraph();
 
 	// Dashの予兆、移動、段階間遷移などを進める。
@@ -478,29 +459,22 @@ public:
 	// Dashの移動、攻撃判定、予兆などを終了時または中断時に整理する。
 	void CleanupDashAttackBT();
 
-	// DashのBT実行状態が有効かを返す。
 	bool IsDashAttackBTActive() const { return dashBTPhase != DashBTPhase::None; }
 
-	// Dashの実行段階を向き合わせに設定する。
 	void SetDashBTFacing() { dashBTPhase = DashBTPhase::Facing; }
 
 	// Charge
-	// Chargeを攻撃候補に含められるか判定する。
 	bool CanPlanChargeAttack() const;
 
-	// Chargeの目標位置と実行状態を準備する。
 	bool PrepareChargeAttackSetupTarget();
 
 	// Charge開始前の向き合わせを進め、結果を返す。
 	ChargeBTStepResult UpdateChargeAttackFacingBT(float deltaTime);
 
-	// 準備後にChargeを実行できるか判定する。
 	bool CanExecuteChargeAttack() const;
 
-	// Chargeの攻撃状態と予兆を開始する。
 	void StartChargeAttackBT();
 
-	// 単発または複数回のChargeを更新する。
 	ChargeBTStepResult UpdateChargeAttackBT(float deltaTime);
 
 	// Chargeの終了結果に応じてスタンやRecoveryへの移行を進める。
@@ -509,22 +483,16 @@ public:
 	// Chargeの失敗を記録して終了処理へ進める。
 	void FailChargeAttackBT();
 
-	// ChargeのBT実行状態が有効かを返す。
 	bool IsChargeAttackBTActive() const { return chargeBT.phase != ChargeBTPhase::None; }
 
-	// Chargeの現在の実行段階を返す。
 	ChargeBTPhase GetChargeBTPhase() const { return chargeBT.phase; }
 
-	// 旧StateMachineのスタン状態かを返す。
 	bool IsStunned() const;
 
-	// Chargeの実行段階をRecoveryに進める。
 	void BeginChargeRecoveryBT() { chargeBT.phase = ChargeBTPhase::Recovery; }
 
-	// ChargeのRecoveryタイマー完了後の段階へ進める。
 	void MarkChargeRecoveryTimerFinishedBT() { chargeBT.phase = ChargeBTPhase::RecoveryPostconditions; }
 
-	// Charge後のRecovery完了条件を処理する。
 	ChargeBTStepResult FinishChargeRecoveryBT();
 
 	// 対象PlayerのRush開始を受け、必要なCharge中断を処理する。
@@ -533,7 +501,6 @@ public:
 	// 対象PlayerのRush終了を受けて戦闘再開処理を行う。
 	void NotifyPlayerRushEnded(const Player* player);
 
-	// HPがゼロ以下かを返す。
 	bool IsDead() const { return hp <= 0; }
 
 	// 死亡演出のアニメーション管理を外部に委ねるか設定する。
@@ -542,7 +509,6 @@ public:
 		cinematicDeathAnimationOwnedExternally = owned;
 	}
 
-	// 死亡演出のアニメーションを外部が管理しているか返す。
 	bool ConsumeBeginHuskParticleRequest()
 	{
 		const bool requested = beginHuskParticleRequest;
@@ -557,93 +523,73 @@ public:
 		CoreAudio::PlayOneShot("./Data/Sound/SE/boss_dead_dissolve.wav");
 	}
 
-	// ボスのスケルタルメッシュを返す。
 	const std::shared_ptr<SkeletalMeshComponent>& GetSkeletalMeshComponent() const
 	{
-		return skeletalMeshComponent;  // ボス本体のスケルタルメッシュ。
+		return skeletalMeshComponent;
 	}
 
 	// Recovery・被弾
-	// 選択中の攻撃に対応するRecovery時間を返す。
 	float GetRecoveryDurationForCurrentAttack() const;
 
 	// 次のRecovery時間を取得し、一時設定を解除する。
 	float ConsumeNextRecoveryDuration();
 
-	// 連続攻撃の遷移受付期間中かを返す。
 	bool IsTransitionWindowActive() const { return transitionWindow; }
 
-	// 現在の攻撃シーケンス中の命中数を返す。
 	int GetCurrentAttackHitCount() const { return currentAttackHitCount; }
 
-	// 現在の攻撃がジャスト回避されたかを返す。
 	bool WasCurrentAttackSequenceJustDodged() const { return !justDodgedActors.empty(); }
 
 	// 現在のPlayerを新しい攻撃・防御行動の対象にできるか判定する。
 	bool CanPlanAttackAgainstCurrentPlayer() const;
 
 	// Roar・防御行動
-	// Roarを防御行動として選択できるか判定する。
 	bool CanPlanRoar() const;
 
 	// 背後のPlayerから退避する条件を満たすか判定する。
 	bool CanPlanRetreat() const;
 
-
-	// RoarのBT実行状態が有効かを返す。
 	bool IsRoarBTActive() const { return roarBT.stage != RoarStage::None; }
 
-	// Roarの予兆と実行状態を開始する。
 	bool BeginRoarBT();
 
-	// Roarの予兆から衝撃波までの進行を更新する。
 	int UpdateRoarBT(float dt);
 
-	// Roarの実行状態と演出を終了時または中断時に整理する。
 	void CleanupRoarBT();
 
 	// 対象情報・FastComboの踏み込み
 	// PlayerとのXZ距離、方向、角度と相対領域を計算する。
 	BossTargetContext BuildTargetContext() const;
 
-	// 攻撃抽選用の近距離・正面条件を判定する。
 	bool IsNearFrontForAttackSelection() const;
 
-	// 近距離正面でのFastCombo基本選択確率を返す。
 	float GetNearFrontFastComboProbability() const { return nearFrontFastComboProbability; }
 
 	// 攻撃Plan名に対応する連続攻撃ペナルティを返す。
 	float GetAttackRepeatPenaltyForPlan(const std::string& planName) const;
 
-	// FastComboの指定段階における対象情報を更新する。
 	void RefreshFastComboTargetContext(int stage);
 
-	// FastComboの踏み込みかどうか
 	bool IsFastComboStepInActive();
 
-	// FastComboの踏み込み状態を解除する。
 	void ClearFastComboStepIn();
 
 	using AttackSetupTargetContext = PositioningTargetContext;
 	using AttackSetupMoveResult = PositioningMoveResult;
 
 	// 攻撃準備・Positioning
-	// Jumpを攻撃候補に含められるか判定する。
 	bool CanPlanJumpAttack() const;
 
 	// Jump開始前の目標位置を探索して準備する。
 	bool PrepareJumpAttackSetupTarget();
 
-	// 攻撃準備位置の目標が有効かを返す。
 	bool HasAttackSetupTarget() const { return attackSetupTarget.valid; }
 
-	// 攻撃準備位置の目標と移動状態を解除する。
 	void ClearAttackSetupTarget();
 
 	// 攻撃準備位置への移動を進め、到着や失敗の結果を返す。
 	AttackSetupMoveResult UpdateAttackSetupMovement(float deltaTime);
 
-	// 攻撃準備位置への移動を停止する。
 	void StopAttackSetupMovement();
 
 	// 退避先を探索し、移動目標として設定する。
@@ -655,44 +601,34 @@ public:
 	// 退避移動を終了し、結果に応じた後処理を行う。
 	void FinishRetreatMovement(bool arrived);
 
-	// 戦闘行動を計画できるか判定する。
 	bool CanPlanAnyCombatDecision();
 
-	// 位置調整を計画できるか判定する。
 	bool CanPlanReposition() const;
 
-	// 戦闘開始時の位置調整を計画できるかを返す。
 	bool CanPlanInitialReposition() const { return initialRepositionPending && !initialRepositionFallbackIdlePending; }
 
-	// 戦闘開始時の位置調整が未完了かを返す。
 	bool IsInitialRepositionPending() const { return initialRepositionPending; }
 
-	// 初期位置調整の失敗後のIdleが必要かを返す。
 	bool IsInitialRepositionFallbackIdlePending() const { return initialRepositionFallbackIdlePending; }
 
-	// 初期位置調整に失敗した場合の待機へ移る。
 	void BeginInitialRepositionFallback();
 
-	// 初期位置調整失敗後の待機を完了する。
 	void CompleteInitialRepositionFallbackIdle();
 
 	// 位置調整先を探索し、移動目標として設定する。
 	bool PrepareRepositionTarget();
 
-	// 位置調整先への移動を進め、結果を返す。
 	PositioningMoveResult UpdateRepositionMovement(float deltaTime);
 
-	// 位置調整移動を終了し、結果に応じた後処理を行う。
 	void FinishRepositionMovement(bool arrived);
+	void LogDodgeBwdStart(const char* route, const DirectX::XMFLOAT3& direction, float configuredSpeed) const;
+	void LogDodgeBwdNoMovement(const char* route, const DirectX::XMFLOAT3& startPosition, float traveledDistance, const char* reason) const;
 
-	// 位置調整先への到着後の待機を完了する。
 	void CompleteRepositionArrivalWait();
 
-	// 位置調整後の待機時間を返す。
 	float GetRepositionArrivalWaitDuration() const { return repositionArrivalWaitDuration; }
 
 	// Jump・Triple Jump
-	// Jumpの予兆アニメーションを開始する。
 	bool StartJumpAttackTelegraph();
 
 	// Jumpの予兆を更新し、アニメーション終了を判定する。
@@ -701,89 +637,65 @@ public:
 	// Jump攻撃のアニメーションを開始し、成功時に攻撃開始を記録する。
 	bool StartJumpAttackExecution();
 
-	// 現在のJumpの着地点に予兆を表示する。
 	void ShowJumpTelegraphForCurrentJump();
 
-	// Jump予兆を非表示にする。
 	void HideJumpTelegraph();
 
-	// Jump予兆の進行度を更新する。
 	void UpdateJumpTelegraphProgress();
 
 	// 第2形態か判定する。
 	bool IsBossInFinalPhase() const;
 
-	// 複数回Jumpの実行状態を初期化する。
 	void BeginTripleJumpRuntime();
 
-	// 現在のJump回の目標を固定して攻撃を開始する。
 	bool StartTripleJumpJump();
 
-	// 次のJumpまでの遷移を開始する。
 	void BeginTripleJumpTransition();
 
 	// 次のJumpまでの待機と向き合わせを進める。
 	bool UpdateTripleJumpTransition(float deltaTime);
 
-	// 複数回Jumpを完了状態にする。
 	void CompleteTripleJumpRuntime();
 
-	// 複数回Jumpの実行を中断する。
 	void AbortTripleJumpRuntime();
 
-	// 複数回Jumpの実行中かを返す。
 	bool IsTripleJumpActive() const
 	{
 		return tripleJumpPhase == TripleJumpPhase::InitialTelegraph || tripleJumpPhase == TripleJumpPhase::Jumping || tripleJumpPhase == TripleJumpPhase::InterJumpTransition;
 	}
 
-	// 現在のJump回のインデックスを返す。
 	int GetTripleJumpIndex() const { return tripleJumpIndex; }
 
-	// 複数回Jumpの実行段階を返す。
 	TripleJumpPhase GetTripleJumpPhase() const { return tripleJumpPhase; }
 
-	// FastCombo用の対象情報を返す。
 	const BossTargetContext& GetFastComboTargetContext() const { return fastComboTargetContext; }
 
-	// 指定アニメーション用の武器予兆を開始する。
 	void StartWeaponTelegraph(const std::string& animationName);
 
-	// AIによる移動入力と固定速度を解除する。
 	void StopAIMovement() const;
 
-	// 指定方向へ回転する。
 	void RotateTowardsPlayer(const DirectX::XMFLOAT3& direction, float degreesPerSecond, float deltaTime) const;
 
-	// 攻撃前の向き合わせ完了角度を返す。
 	float GetTurnCompleteAngle() const { return turnCompleteAngle; }
 
-	// 向き合わせの回転速度を返す。
 	float GetTurnSpeed() const { return turnSpeed; }
 
-	// カメラが注視するコンポーネントを返す。
 	const std::shared_ptr<SceneComponent>& GetCameraTargetComponent() { return cameraTargetComponent; }
 
-	// ボス名表示の演出を開始する。
 	void StartGruxNamePerform(float duration, float start = 0.0f, float end = 1.0f);
 
 	// FastCombo・共通BT
-	// FastComboを攻撃候補に含められるか判定する。
 	bool CanPlanFastCombo() const;
 
-	// 接近失敗後のFastCombo再試行待ちを開始する。
 	void StartFastComboApproachRetryCooldown();
 
 	// 現在の距離、向き、クールダウンでFastComboを実行できるか判定する。
 	bool CanExecuteFastCombo() const;
 
-	// PlayerがFastComboの攻撃距離内かを判定する。
 	bool IsFastComboInRange() const;
 
-	// PlayerがFastComboの向き合わせ完了角度内か判定する。
 	bool IsPlayerInFastComboFaceCompleteRange(const BossTargetContext& context) const;
 
-	// FastCombo前の接近移動を開始する。
 	void BeginFastComboApproach() const;
 
 	// Playerへの接近と向き合わせを進め、攻撃距離への到達を返す。
@@ -812,13 +724,10 @@ public:
 		}
 	}
 
-	// 攻撃後の待機アニメーションを再生する。
 	void BeginRecovery() const;
 
-	// FastComboの準備待機時間を返す。
 	float GetBehaviorPrepareDuration() const { return fastComboPrepareDuration; }
 
-	// FastCombo接近の制限時間を返す。
 	float GetFastComboApproachMaxDuration() const { return fastComboApproachMaxDuration; }
 
 	// 現在のBT Idleに使う待機時間を返す。
@@ -827,42 +736,30 @@ public:
 		return initialRepositionFallbackIdlePending ? initialRepositionFallbackIdleDuration : behaviorIdleDuration;
 	}
 
-	// FastCombo段間の向き合わせ完了角度を返す。
 	float GetInterStageFaceCompleteAngle() const { return interStageFaceCompleteAngle; }
 
-	// FastComboの次段へ進むための角度上限を返す。
 	float GetInterStageMaxFacingAngle() const { return interStageMaxFacingAngle; }
 
-	// FastCombo段間の向き合わせ開始までの待機時間を返す。
 	float GetInterStageFaceDelay() const { return interStageFaceDelay; }
 
-	// FastComboの実行段階を設定する。
 	void SetFastComboRuntimeStage(const int stage) { fastComboRuntimeStage = stage; }
 
 private:
-
-	// 死亡時の処理を開始する
 	void BeginDeathPresentation();
 
 	// 死亡演出または最終被弾演出が行動を所有しているかを返す。
 	bool IsDeathPresentationActive() const { return isDeathPerform || finalHitReactionActive || finalHitReactionHeld; }
 
-	// 行動ツリーのノードと実行状態を初期化する。
 	void ResetBehaviorTreeForBattleRestart();
 
-	// 攻撃や位置調整の戦闘時状態を初期化する。
 	void ResetCombatRuntimeForBattleRestart();
 
-	// フェーズ遷移時の遅延HP表示を進める。
 	void AdvanceDelayedHpBarForPhaseTransition();
 
-	// 位置調整時の移動速度に応じてアニメーションを更新する。
 	void UpdatePositioningAnimation(float actualSpeed, float deltaTime);
 
-	// 位置調整用の移動アニメーションを終了する。
 	void EndPositioningAnimation();
 
-	// 連続攻撃の次段階に向けて攻撃状態を更新する。
 	void BeginAdditionalAttackStage();
 
 	// 実行ノードがなければ推論し、現在のアクションを更新する。
@@ -877,64 +774,45 @@ private:
 	// 指定されたボス攻撃予兆のSEを再生する。
 	void PlayBossTelegraphSE(const char* fileName) const;
 
-	// Dash予兆の表示を開始する。
 	void BeginDashTelegraphVisual();
 
-	// Dash予兆の表示状態を更新する。
 	void UpdateDashTelegraphVisual(float deltaTime);
 
-	// Dash予兆の扇形の点滅を開始する。
 	void BeginDashTelegraphFanFlash();
 
-	// Dash予兆の線の短縮を開始する。
 	void BeginDashTelegraphLineShrink();
 
-	// Dash予兆の線の短縮を更新する。
 	void UpdateDashTelegraphLineShrink();
 
-	// Dash予兆のフェードアウトを開始する。
 	void BeginDashTelegraphFadeOut();
 
-	// Dash予兆を非表示にする。
 	void HideDashTelegraphVisual();
 
-	// Dashの移動を開始する。
 	bool BeginDashAttackMovement();
 
 	// Dashの移動を更新し、移動結果を返す。
 	bool UpdateDashAttackMovement(float deltaTime, bool keepLockedDirection = false);
 
-	// Dashの移動を停止する。
 	void StopDashAttackMovement();
 
-	// 単発Chargeの移動を開始する。
 	bool BeginSingleChargeBT();
 
-	// 単発Chargeの進行を更新する。
 	ChargeBTStepResult UpdateSingleChargeBT(float deltaTime);
 
-	// 複数回Chargeの進行と段階間遷移を更新する。
 	ChargeBTStepResult UpdateTripleChargeBT(float deltaTime);
 
-	// 第2段階のCharge設定を使うか判定する。
 	bool IsPhase2ChargeActive() const;
 
-	// 現在のフェーズに対応するCharge速度を返す。
 	float GetActiveChargeSpeed() const;
 
-	// 現在のChargeのPlayer判定半径倍率を返す。
 	float GetActiveChargePlayerCastRadiusScale() const;
 
-	// 現在のChargeのダメージを返す。
 	int GetActiveChargeDamage() const;
 
-	// 複数回Chargeの現在の突進を開始する。
 	bool BeginTripleChargeLeg();
 
-	// 複数回Chargeの段間遷移を開始する。
 	bool BeginTripleChargeTransition();
 
-	// Chargeの予兆表示を開始する。
 	bool BeginChargeTelegraphVisual();
 
 	// 進行度に応じてChargeの予兆表示を更新する。
@@ -946,10 +824,8 @@ private:
 	// Chargeの側方の障害物までの距離と接触情報を調べる。
 	bool EvaluateChargeSideClearance(const DirectX::XMFLOAT3& startPosition, const DirectX::XMFLOAT3& direction, float& outClearance, DirectX::XMFLOAT3& outNormal, bool& outHit) const;
 
-	// Chargeの予兆を非表示にする。
 	void HideChargeTelegraphVisual();
 
-	// Charge後のスタン処理を開始する。
 	bool BeginChargeStunBT();
 
 	// Charge後のスタンアニメーションと経過時間を更新する。
@@ -964,63 +840,48 @@ private:
 	// Chargeの中断または終了に伴う状態と演出を整理する。
 	void CleanupChargeAttackBT();
 
-	// Chargeの実行状態と調整項目をデバッグ表示する。
 
-	// Chargeの移動を開始する。
 	bool BeginChargeAttackMovement();
 
-	// Playerに向けてChargeの移動方向を固定する。
 	bool LockChargeDirectionToPlayer();
 
 	// Chargeの移動と衝突を更新し、終了理由を返す。
 	ChargeAttackEndReason UpdateChargeAttackMovement(float deltaTime, bool allowTripleWallTurn = false);
 
-	// Charge時の風の軌跡を開始する。
 	void StartChargeWindTrails();
 
-	// Chargeの風演出に設定値を適用する。
 	void ApplyMainChargeWindSettings();
 
-	// Charge時の風の軌跡を更新する。
 	void UpdateChargeWindTrails(float deltaTime);
 
-	// Charge時の風の軌跡を停止する。
 	void StopChargeWindTrails();
 
-	// Charge時の風の軌跡を生成する。
 	void SpawnChargeWindTrail(struct ChargeWindTrailRuntime& streak) const;
 
 	// Chargeの移動と関連する状態を停止する。
 	void StopChargeAttackMovement();
 
-	// Charge予備動作の終了時刻を返す。
 	float GetChargeWindupEndTime() const { return chargeWindupEndTime; }
 
-	// スタンの継続時間を返す。
 	float GetStunDuration() const { return stunDuration; }
 
-	// Sets the duration override for the next Recovery.
 	void SetNextRecoveryDuration(float duration);
 
-	// ChargeのPlayer命中後に使うRecovery時間を返す。
 	float GetChargePlayerHitRecoveryDuration() const
 	{
 		return chargePlayerHitRecoveryDuration;
 	}
 
-	// Chargeのジャスト回避後に使うRecovery時間を返す。
 	float GetChargeJustDodgeRecoveryDuration() const
 	{
 		return chargeJustDodgeRecoveryDuration;
 	}
 
-	// スタン後に使うRecovery時間を返す。
 	float GetPostStunRecoveryDuration() const
 	{
 		return postStunRecoveryDuration;
 	}
 
-	// 選択中の攻撃に対応するダメージを返す。
 	int GetDamageForCurrentAttack() const;
 
 	// Roarの計画・実行を許可する共通条件を判定する。
@@ -1029,52 +890,36 @@ private:
 	// Roarの衝撃波による判定を適用する。
 	void ApplyRoarShockwave();
 
-	// 現在のフェーズに対応するRoarの攻撃半径を返す。
 	float GetRoarAttackRadius() const;
 
-	// Roar予兆を表示する。
 	void ShowRoarTelegraph();
 
-	// Roar予兆の位置と大きさを更新する。
 	void UpdateRoarTelegraphTransform() const;
 
-	// Roar予兆の進行度を更新する。
 	void UpdateRoarTelegraphProgress();
 
-	// Roar予兆を非表示にする。
 	void HideRoarTelegraph() const;
 
-	// Roar予兆中の浮遊物を用意する。
 	void EnsureRoarFloatingDebris();
 
-	// Roar予兆中の浮遊物を初期化する。
 	void InitializeRoarFloatingDebris();
 
-	// Roar予兆中の浮遊物を更新する。
 	void UpdateRoarFloatingDebris();
 
-	// Roar予兆中の浮遊物を非表示にする。
 	void HideRoarFloatingDebris() const;
 
-	// Roar衝撃時の破片を用意する。
 	void EnsureRoarImpactDebris();
 
-	// Roar衝撃時の破片を生成する。
 	void SpawnRoarImpactDebris();
 
-	// Roar衝撃時の破片の移動や寿命を更新する。
 	void UpdateRoarImpactDebris(float scaledDeltaTime);
 
-	// Roar衝撃時の破片を非表示にする。
 	void HideRoarImpactDebris();
 
-	// Roar衝撃時の地面エフェクトを生成する。
 	void SpawnRoarGroundBurst() const;
 
 	// Roarなどのクールダウンを更新し、Roarの中断を処理する。
 	void TickRoarLifecycle(float dt);
-
-	// Roarと防御行動の状態・調整項目を表示する。
 
 	// Roar演出時の描画用足元オフセットを返す。
 	float GetRoarRenderFootOffset() const;
@@ -1097,94 +942,68 @@ private:
 	// ボス部屋の壁を考慮して移動先と経路を評価する。
 	bool ResolveBossRoomPositioningMove(const DirectX::XMFLOAT3& startPosition,const DirectX::XMFLOAT3& desiredTarget, DirectX::XMFLOAT3& outResolvedTarget,bool& outPathBlocked) const;
 
-	// Jump着地時の予兆の発光を開始する。
 	void BeginJumpTelegraphImpactFlash();
 
-	// Jump着地時の予兆の発光を更新する。
 	void UpdateJumpTelegraphImpactFlash(float deltaTime);
 
-	// 複数回Jumpの実行状態をデバッグ表示する。
-
-	// FastCombo接近の再試行待ち中かを返す。
 	bool IsFastComboApproachRetryCooldownActive() const;
 
-	// PlayerがFastComboの実行可能角度内か判定する。
 	bool IsPlayerInFastComboFacingRange(const BossTargetContext& context) const;
 
 	// 初期化・更新の内部処理
-	// モデルとアニメーション生成する
 	void InitializeSkeletalMeshAndAnimations(const std::string& parentName);
 
-	// 当たり判定、ポイントライト、回転コンポーネントを追加
 	void CreateCoreComponents(const std::string& parentName);
 
-	// 武器の位置コンポーネント追加
 	void CreateWeaponSocketComponents(const std::string& parentName);
 
-	// エフェクトコンポーネント追加
 	void CreateEffectComponents(const std::string& parentName);
 
-	// 軌跡コンポーネント追加
 	void InitializeTrailEffects();
 
-	// 通常時のHPバー表示を更新する。
 	void UpdateHpBar(float uiDeltaTime);
 
-	// 左右武器のTrailを更新する。
 	void UpdateWeaponTrails(float deltaTime);
 
-	// AnimationMotionWarpを更新する
 	void UpdateAnimationMotionWarp(float deltaTime);
 
 	// 左右武器の攻撃判定とDebug表示を更新する。
 	void UpdateWeaponHitDetection();
 
-	// ビヘイビアツリーを作成する
 	void CreateBossBehaviorTree();
 
-	// UIを作成する
 	void CreateUI();
 
-	// 予兆用のモデルを作成する
 	void CreateTelegraphMesh(const std::string& parentName);
 
-	// 攻撃予兆の表示を更新する。
 	void UpdateAttackTelegraphVisuals(float deltaTime);
 
-	// 武器の攻撃予兆表示を更新する。
 	void UpdateWeaponTelegraphRimLight(float deltaTime);
 
-	// 武器の攻撃予兆表示を解除する。
 	void ResetWeaponTelegraphRimLight();
 
 	// 行動ツリーの実行ノードとアクション状態をリセットする。
 	void ResetBehaviorTreeRuntime();
 
-	// 通常攻撃の4段目による被弾リアクションを開始する。
 	void BeginFourthHitReaction(const DirectX::XMFLOAT3& hitSourcePosition);
 
-	// 通常攻撃の4段目による被弾リアクションを終了する。
 	void EndFourthHitReaction();
 
 	// 4段目の被弾リアクションの診断情報を初期化する。
 	void ResetFourthHitReaction();
 
-	// 距離を近距離・中距離・遠距離に分類する。
 	BossDistanceRegion GetDistanceRegion(float distance) const;
 
 	// 位置調整候補をボス部屋の範囲に収めて評価する。
 	void EvaluateClampedPositioningTarget(const DirectX::XMFLOAT3& startPosition,const DirectX::XMFLOAT3& desiredTarget, RepositionTargetEvaluation& outEvaluation, float boundaryMarginOverride = -1.0f) const;
 
-	// 連続攻撃ペナルティの対象となる行動か判定する。
 	bool IsRepeatPenaltyCombatAttack(BossActionType actionType) const;
 
 	// 直近2回の開始履歴に基づく候補の重み倍率を返す。
 	float GetRecentAttackPenalty(BossActionType actionType) const;
 
-	// 各行動の残りクールダウンを経過時間分減らす。
 	void UpdateActionCooldowns(float deltaTime);
 
-	// 指定アクターが現在の攻撃をジャスト回避したか判定する。
 	bool HasJustDodgedAttack(const Actor* actor) const;
 
 	// Playerのジャスト回避成功処理を試みる。
@@ -1198,70 +1017,48 @@ private:
 	bool UpdateChargeAnimationWatchdogBT(float animationTime, float deltaTime);
 
 	// HitBox・DangerArea・移動の内部処理
-	// 武器の攻撃判定に使う位置を計算する。
 	WeaponHitBoxPoints BuildWeaponHitBoxPoints(const std::shared_ptr<SceneComponent>& root,const std::shared_ptr<SceneComponent>& middle,const std::shared_ptr<SceneComponent>& tip,const DirectX::XMFLOAT3& localOffset) const;
 
-	// 有効なNotifyから危険範囲を更新する。
 	void RefreshActiveDangerAreaFromNotify();
 
-	// Jump用のMotionWarp上書き情報を準備する。
 	void PrepareJumpAttackMotionWarpOverride();
 
-	// 有効なNotify Stateから攻撃判定を更新する。
 	void RefreshActiveHitBoxesFromNotifyStates();
 
-	// 指定された位置調整目標への移動を更新する。
 	PositioningMoveResult UpdatePositioningTargetMovement(PositioningTargetContext& target,PositioningTargetRuntime& runtime, float deltaTime);
 
-	// 位置調整の目標と実行状態を解除する。
 	void ClearPositioningTarget(PositioningTargetContext& target, PositioningTargetRuntime& runtime);
 
 	// VFX・HP演出の内部処理
-	// 地面への衝撃エフェクトを生成する。
 	void SpawnGroundImpactEffect() const;
 
-	// 壁への衝撃エフェクトを生成する。
 	void SpawnWallImpactEffect(const DirectX::XMFLOAT3& impactPosition, const DirectX::XMFLOAT3& wallNormal) const;
 
-	// 武器の衝突エフェクトを生成する。
 	void SpawnWeaponClashEffect() const;
 
-	// 左足の地面を擦るエフェクトを生成する。
 	void SpawnLeftFootScrapeEffect()const;
 
-	// 右足の地面を擦るエフェクトを生成する。
 	void SpawnRightFootScrapeEffect()const;
 
-	// 地面へのダウンエフェクトを生成する。
 	void SpawnGroundDownEffect()const;
 
-	// 左武器を落とすエフェクトを生成する。
 	void SpawnDropLeftWeaponEffect()const;
 
-	// 右武器を落とすエフェクトを生成する。
 	void SpawnDropRightWeaponEffect()const;
 
-	// HPバーに指定されたフェーズの表示設定を適用する。
 	void ApplyHpBarVisualProfile(HpBarVisualProfile profile);
 
-	// 第2段階HPバーの演出をリセットする。
 	void ResetPhase2HpBarPresentation();
 
-	// 第2段階HPバーの演出を更新する。
 	void UpdatePhase2HpBarPresentation();
 
-	// 第2段階HPバーの演出配置を更新する。
 	void UpdatePhase2HpBarPresentationLayout();
 
-	// 第2段階HPバーの演出が有効かを返す。
 	bool IsPhase2HpBarPresentationActive() const;
 
-	// 第2段階のテクスチャ切り替え範囲をワールド座標で更新する。
 	void UpdatePhase2TextureBlendWorldYRange();
 
-
 private:
-
 	// Actor共通リソース
 	std::shared_ptr<SkeletalMeshComponent> skeletalMeshComponent;  // ボス本体のスケルタルメッシュ。
 	std::shared_ptr<RotationComponent> rotationComponent;  // ボスの回転を制御するコンポーネント。
@@ -1404,9 +1201,7 @@ private:
 	float phase2HpBarPresentationFillProgress = 0.0f;  // 第2段階のHPゲージの表示進行度。
 	bool phase2HpBarPresentationRestoreVisible = false;  // HPバー演出解除時に表示を復元するか。
 
-
 	std::vector<std::shared_ptr<UICoreComponent>> hpBarUiComponents;  // HPバーを構成するUIコンポーネント。
-
 
 	std::vector<HpBarFadeEntry> hpBarFadeEntries;  // HPバーのフェード対象と元の表示情報。
 	bool rushHpDisplayActive = false;  // Rush中のHP表示が有効か。
@@ -1558,12 +1353,12 @@ private:
 	BackstepDebugRuntime backstepDebugRuntime{};
 	StrafeDebugRuntime strafeDebugRuntime{};
 	float repositionDistanceMin = 6.0f;
-    float repositionDistanceMax = 13.0f;  // 位置調整候補と対象との距離の下限と上限。
+    float repositionDistanceMax = 13.0f;  // 位置調整候補と対象との距離上限。
 	float repositionMinimumMoveDistance = 5.0f;
 	float repositionMinimumPlayerDistance = 4.0f;
-    float repositionMoveSpeed = 6.0f;  // 位置調整の最小移動距離、対象との最小距離、移動速度。
+    float repositionMoveSpeed = 6.0f;  // 位置調整の移動速度。
 	RepositionStrafeDirection repositionStrafeDirection = RepositionStrafeDirection::None;
-	float repositionStrafeDuration = 1.5f; // 
+	float repositionStrafeDuration = 1.5f;
 	float repositionBackstepTriggerDistance = 4.0f;
 	float repositionBackstepDistance = 8.f;
 	float repositionBackstepDuration = 1.3333334f;

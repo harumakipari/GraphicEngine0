@@ -254,6 +254,8 @@ void CharacterMovementComponent::TickMovement(float deltaTime)
     // 壁とのレイキャスト
     DirectX::XMFLOAT3 horizontalMove = { nextPos.x - pos.x, 0.0f, nextPos.z - pos.z };
     lastResolvedHorizontalMoveForDebug = {};
+    bool horizontalCollisionHit = false;
+    HitResult horizontalCollision{};
     HitResult bossRoomProbeHitForCharge{};
     bool bossRoomProbeInwardContactForCharge = false;
     if (bossRoomProbeChargeWallHitArmed)
@@ -268,6 +270,8 @@ void CharacterMovementComponent::TickMovement(float deltaTime)
         HitResult stageHit;
         if (Physics::Instance().RayCast({ pos.x, pos.y + 1.0f, pos.z }, moveDirection, dist + radius, stageHit, legacyMask))
         {
+            horizontalCollisionHit = true;
+            horizontalCollision = stageHit;
             nextPos.x = pos.x;
             nextPos.z = pos.z;
         }
@@ -309,6 +313,23 @@ void CharacterMovementComponent::TickMovement(float deltaTime)
         }
     }
     lastResolvedHorizontalMoveForDebug = { nextPos.x - pos.x, 0.0f, nextPos.z - pos.z };
+    const float resolvedDistance = std::sqrt(lastResolvedHorizontalMoveForDebug.x * lastResolvedHorizontalMoveForDebug.x + lastResolvedHorizontalMoveForDebug.z * lastResolvedHorizontalMoveForDebug.z);
+    const bool movementObstructed = horizontalCollisionHit && resolvedDistance + 0.001f < dist;
+    if (owner->GetName() == "GruxEnemy" && movementObstructed)
+    {
+        if (!gruxMovementBlockedLogActive)
+        {
+            Logger::Log(Logger::LogCategory::Gameplay, std::format(
+                "[GruxMovement] Blocked requested=({:.3f}, {:.3f}, {:.3f}) resolved=({:.3f}, {:.3f}, {:.3f}) hit=true hitPosition=({:.3f}, {:.3f}, {:.3f}) hitNormal=({:.3f}, {:.3f}, {:.3f}) hitLayer={}",
+                horizontalMove.x, horizontalMove.y, horizontalMove.z, lastResolvedHorizontalMoveForDebug.x, lastResolvedHorizontalMoveForDebug.y, lastResolvedHorizontalMoveForDebug.z,
+                horizontalCollision.position.x, horizontalCollision.position.y, horizontalCollision.position.z, horizontalCollision.normal.x, horizontalCollision.normal.y, horizontalCollision.normal.z, horizontalCollision.layerMask));
+            gruxMovementBlockedLogActive = true;
+        }
+    }
+    else
+    {
+        gruxMovementBlockedLogActive = false;
+    }
     if (bossRoomProbeChargeWallHitArmed && bossRoomProbeInwardContactForCharge &&
         !bossRoomProbeHitForCharge.initialOverlap && dist > 0.001f)
     {

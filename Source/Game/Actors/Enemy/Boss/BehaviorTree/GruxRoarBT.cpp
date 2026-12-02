@@ -454,6 +454,7 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRetreatMovement(float deltaTim
     if (!retreatMovementRuntime.movementActive)
     {
         retreatMovementRuntime.movementActive = true;
+        retreatMovementRuntime.startPosition = GetPosition();
         retreatMovementRuntime.previousPosition = GetPosition();
     }
     const float previousElapsed = retreatMovementRuntime.elapsed;
@@ -469,7 +470,11 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRetreatMovement(float deltaTim
     retreatMovementRuntime.previousPosition = position;
     const float requiredDistance = (std::max)(0.0f, retreatTarget.maxMoveDistance - 1.0f);
     if (isBackstep && controller->GetCurrentAnimationName() == animationName && !controller->IsPlayAnimation())
+    {
+        LogDodgeBwdNoMovement("DefensiveRetreat", retreatMovementRuntime.startPosition,
+            retreatMovementRuntime.traveledDistance, "animation_finished");
         return retreatMovementRuntime.traveledDistance >= requiredDistance - retreatTarget.arrivalTolerance ? PositioningMoveResult::Arrived : PositioningMoveResult::Stuck;
+    }
 
     const float targetX = retreatTarget.targetPosition.x - position.x;
     const float targetZ = retreatTarget.targetPosition.z - position.z;
@@ -537,7 +542,10 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRetreatMovement(float deltaTim
     characterMovementComponent->SetInputMagnitude(frameSpeed > 0.0f || !isBackstep ? 1.0f : 0.0f);
     characterMovementComponent->SetMoveDirection(moveDirection);
     if (!controller->IsPlayAnimation() || controller->GetCurrentAnimationName() != animationName)
+    {
+        if (isBackstep) LogDodgeBwdStart("DefensiveRetreat", moveDirection, frameSpeed);
         PlayBodyAnimation(animationName, !isBackstep, true, 0.15f, true);
+    }
     return PositioningMoveResult::Running;
 }
 
@@ -814,12 +822,16 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRepositionMovement(float dt)
     }
     if (isBackstep && controller->GetCurrentAnimationName() == animationName &&
         !controller->IsPlayAnimation())
+    {
+        backstepDebugRuntime.endReason = "animation_finished";
         return PositioningMoveResult::Arrived;
+    }
 
     const float safeDt = (std::max)(0.0f, dt);
     if (!repositionMovementRuntime.movementActive)
     {
         repositionMovementRuntime.movementActive = true;
+        repositionMovementRuntime.startPosition = GetPosition();
         repositionMovementRuntime.previousPosition = GetPosition();
     }
     const float previousElapsed = repositionMovementRuntime.elapsed;
@@ -847,6 +859,7 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRepositionMovement(float dt)
     }
     if (isBackstep && repositionMovementRuntime.movementBlocked)
     {
+        backstepDebugRuntime.endReason = "movement_blocked";
         characterMovementComponent->SetMoveDirection({ 0.0f, 0.0f, 0.0f });
         characterMovementComponent->SetInputMagnitude(0.0f);
         characterMovementComponent->ResetFixedSpeed();
@@ -929,6 +942,7 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRepositionMovement(float dt)
         {
             repositionMovementRuntime.movementBlocked = true;
             backstepDebugRuntime.roomBoundaryBlocked = true;
+            backstepDebugRuntime.endReason = "room_boundary";
             characterMovementComponent->SetMoveDirection({ 0.0f, 0.0f, 0.0f });
             characterMovementComponent->SetInputMagnitude(0.0f);
             characterMovementComponent->ResetFixedSpeed();
@@ -948,6 +962,7 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRepositionMovement(float dt)
         {
             repositionMovementRuntime.movementBlocked = true;
             backstepDebugRuntime.sweepBlocked = true;
+            backstepDebugRuntime.endReason = "sweep";
             characterMovementComponent->SetMoveDirection({ 0.0f, 0.0f, 0.0f });
             characterMovementComponent->SetInputMagnitude(0.0f);
             characterMovementComponent->ResetFixedSpeed();
@@ -967,7 +982,10 @@ GruxEnemy::PositioningMoveResult GruxEnemy::UpdateRepositionMovement(float dt)
     characterMovementComponent->SetInputMagnitude(frameSpeed > 0.0f || !isBackstep ? 1.0f : 0.0f);
     characterMovementComponent->SetMoveDirection(direction);
     if (!controller->IsPlayAnimation() || controller->GetCurrentAnimationName() != animationName)
+    {
+        if (isBackstep) LogDodgeBwdStart("Reposition", direction, frameSpeed);
         PlayBodyAnimation(animationName, !isBackstep, true, 0.15f, true);
+    }
     return PositioningMoveResult::Running;
 }
 
@@ -996,12 +1014,13 @@ void GruxEnemy::FinishRepositionMovement(bool arrived)
         const float deltaZ = endPosition.z - backstepDebugRuntime.startPosition.z;
         const float horizontalDistance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
         Logger::Log(Logger::LogCategory::Gameplay, std::format(
-                        "[GruxBackstep] End arrived={} start=({:.3f}, {:.3f}, {:.3f}) end=({:.3f}, {:.3f}, {:.3f}) horizontalDistance={:.3f} configuredDistance={:.3f} requestedDistance={:.3f} appliedDistance={:.3f} maximumFrameSpeed={:.3f} roomBoundaryBlocked={} sweepBlocked={}",
+                        "[GruxBackstep] End arrived={} start=({:.3f}, {:.3f}, {:.3f}) end=({:.3f}, {:.3f}, {:.3f}) horizontalDistance={:.3f} configuredDistance={:.3f} requestedDistance={:.3f} appliedDistance={:.3f} maximumFrameSpeed={:.3f} roomBoundaryBlocked={} sweepBlocked={} reason={}",
                         arrived, backstepDebugRuntime.startPosition.x, backstepDebugRuntime.startPosition.y,
                         backstepDebugRuntime.startPosition.z, endPosition.x, endPosition.y, endPosition.z,
                         horizontalDistance, repositionBackstepDistance, backstepDebugRuntime.requestedDistance,
                         backstepDebugRuntime.appliedDistance, backstepDebugRuntime.maximumFrameSpeed,
-                        backstepDebugRuntime.roomBoundaryBlocked, backstepDebugRuntime.sweepBlocked));
+                        backstepDebugRuntime.roomBoundaryBlocked, backstepDebugRuntime.sweepBlocked,
+                        backstepDebugRuntime.endReason ? backstepDebugRuntime.endReason : (arrived ? "arrived" : "invalid_or_interrupted")));
         backstepDebugRuntime = {};
     }
     StopAIMovement();

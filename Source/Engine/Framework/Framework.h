@@ -77,12 +77,7 @@ public:
         ImGui::CreateContext();
         ImGui::GetIO().Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\consola.ttf", 14.0f, nullptr, glyphRangesJapanese);
         // 日本語用（メイリオ or MSゴシック）
-        fontJP = ImGui::GetIO().Fonts->AddFontFromFileTTF(
-            "C:\\Windows\\Fonts\\meiryo.ttc",
-            16.0f,
-            nullptr,
-            ImGui::GetIO().Fonts->GetGlyphRangesJapanese()
-        );
+        fontJP = ImGui::GetIO().Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\meiryo.ttc", 16.0f, nullptr, ImGui::GetIO().Fonts->GetGlyphRangesJapanese());
         ImGui::GetIO().FontGlobalScale = 1.5f;
         ImGui_ImplWin32_Init(hwnd);
         ImGui_ImplDX11_Init(Graphics::GetDevice(), Graphics::GetDeviceContext());
@@ -92,7 +87,6 @@ public:
         ImGuiIO& io = ImGui::GetIO();
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;   // ドッキングを有効にする
 #endif // 1
-
         ImGui::StyleColorsDark();
 #endif
 

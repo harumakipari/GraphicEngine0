@@ -40,8 +40,7 @@ void ModelDebrisEmitterActor::Initialize(const Transform& transform)
             SmallDebriModelPaths[i % std::size(SmallDebriModelPaths)]);
 }
 
-void ModelDebrisEmitterActor::InitializeDebris(
-    const DebrisType type, const int index, const char* modelPath)
+void ModelDebrisEmitterActor::InitializeDebris(const DebrisType type, const int index, const char* modelPath)
 {
     Debris debris;
     debris.type = type;

@@ -40,7 +40,6 @@ const std::vector<std::string> lightDisplayOrder =
 {
     "TopCandelabra",
     "SideCandelabra",
-    "MainChandelier",
     "CandleChandelier",
     "BrazierCenterBig",
     "BrazierCenterSmall",
@@ -67,7 +66,6 @@ const std::vector<std::string> lightDisplayOrder =
 
 std::unordered_map<std::string, const char*> lightDisplayNames =
 {
-    {"MainChandelier", U8("メインシャンデリア")},
     {"CandleChandelier", U8("キャンドルシャンデリア")},
     {"BossRoomPointLight", U8("ボスの部屋のライト")},
     {"MainRoomPointLight", U8("メインの部屋のライト")},
@@ -134,11 +132,6 @@ void LightManager::InitializeDefaultLights(std::unordered_map<std::string, Share
 {
     // シャンデリアの共有ライト
     {
-        sharedLights["MainChandelier"] =
-            SharedLightParam{ DirectX::XMFLOAT4(1.0f, 0.584078431f, 0.254152089f, 2.4f),
-        10.0f
-        };
-
         sharedLights["CandleChandelier"] =
             SharedLightParam{ DirectX::XMFLOAT4(1.0f, 0.491020888f, 0.234550565f, 2.4f),
         1.5f
@@ -362,7 +355,7 @@ void LightManager::Update(float deltaTime)
         constants.pointsLight[i] =(i < renderPointLights.size()) ? renderPointLights[i] : PointLight{};
     }
 
-#ifdef _DEBUG
+//#ifdef _DEBUG
     if (showLightRange)
     {
         for (int i = 0; i < constants.pointLightCount; i++)
@@ -378,7 +371,7 @@ void LightManager::Update(float deltaTime)
             );
         }
     }
-#endif // _DEBUG
+//#endif // _DEBUG
 }
 
 void LightManager::Apply(ID3D11DeviceContext* immediateContext, int slot) const

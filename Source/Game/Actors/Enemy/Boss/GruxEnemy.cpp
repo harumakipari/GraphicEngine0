@@ -636,6 +636,20 @@ void GruxEnemy::PlayBodyAnimation(const std::string& name, const bool loop, cons
     Character::PlayBodyAnimation(name, loop, blend, blendTime, ignoreRootMotion);
 }
 
+void GruxEnemy::LogDodgeBwdStart(const char* route, const DirectX::XMFLOAT3& direction, const float configuredSpeed) const
+{
+    const DirectX::XMFLOAT3 position = GetPosition();
+    const char* nodeName = activeNode ? activeNode->GetName().c_str() : "None";
+    Logger::Log(Logger::LogCategory::Gameplay, std::format("[GruxDodgeBwd] Begin route={} position=({:.3f}, {:.3f}, {:.3f}) direction=({:.3f}, {:.3f}, {:.3f}) configuredSpeed={:.3f} timeScale={:.3f} btNode={}", route, position.x, position.y, position.z, direction.x, direction.y, direction.z, configuredSpeed, GetTimeScale(), nodeName));
+}
+
+void GruxEnemy::LogDodgeBwdNoMovement(const char* route, const DirectX::XMFLOAT3& startPosition, const float traveledDistance, const char* reason) const
+{
+    if (traveledDistance > 0.01f) return;
+    const DirectX::XMFLOAT3 endPosition = GetPosition();
+    Logger::Log(Logger::LogCategory::Gameplay, std::format("[GruxDodgeBwd] NoMovement route={} start=({:.3f}, {:.3f}, {:.3f}) end=({:.3f}, {:.3f}, {:.3f}) traveledDistance={:.3f} reason={}", route, startPosition.x, startPosition.y, startPosition.z, endPosition.x, endPosition.y, endPosition.z, traveledDistance, reason));
+}
+
 void GruxEnemy::PlayPhase2CinematicBodyAnimation(const std::string& name, const bool loop, const bool blend, const float blendTime, const bool ignoreRootMotion) const
 {
     Character::PlayBodyAnimation(name, loop, blend, blendTime, ignoreRootMotion);
@@ -2047,6 +2061,7 @@ GruxEnemy::AttackSetupMoveResult GruxEnemy::UpdateAttackSetupMovement(float dt)
     if (startingMovement)
     {
         attackSetupRuntime.movementActive = true;
+        attackSetupRuntime.startPosition = GetPosition();
         attackSetupRuntime.previousPosition = GetPosition();
     }
 
@@ -2091,8 +2106,11 @@ GruxEnemy::AttackSetupMoveResult GruxEnemy::UpdateAttackSetupMovement(float dt)
     if (isBackward && (!controller || !controller->GetAnimationAsset(animationName)))
         return AttackSetupMoveResult::InvalidTarget;
     if (isBackward && controller->GetCurrentAnimationName() == animationName && !controller->IsPlayAnimation())
+    {
+        LogDodgeBwdNoMovement("AttackSetup", attackSetupRuntime.startPosition, attackSetupRuntime.traveledDistance, "animation_finished");
         return attackSetupRuntime.traveledDistance >= (std::max)(0.0f, moveDistance)
             ? AttackSetupMoveResult::Arrived : AttackSetupMoveResult::Stuck;
+    }
     if (!isBackward && attackSetupRuntime.traveledDistance >= (std::max)(0.0f, moveDistance))
         return AttackSetupMoveResult::Arrived;
     if (isBackward && attackSetupRuntime.traveledDistance < (std::max)(0.0f, moveDistance))
@@ -2247,7 +2265,10 @@ GruxEnemy::AttackSetupMoveResult GruxEnemy::UpdateAttackSetupMovement(float dt)
     const bool movePlaying = controller && controller->IsPlayAnimation() &&
         controller->GetCurrentAnimationName() == animationName;
     if (isBackward ? controller->GetCurrentAnimationName() != animationName : !movePlaying)
+    {
+        if (isBackward) LogDodgeBwdStart("AttackSetup", moveDirection, frameSpeed);
         PlayBodyAnimation(animationName, !isBackward, true, 0.15f, true);
+    }
     return AttackSetupMoveResult::Running;
 }
 

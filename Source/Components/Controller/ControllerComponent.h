@@ -130,6 +130,7 @@ private:
     bool bossRoomWallProbeEnabled = false;
     float bossRoomWallProbeRadius = 0.4f;
     DirectX::XMFLOAT3 lastResolvedHorizontalMoveForDebug{};
+    bool gruxMovementBlockedLogActive = false;
     bool bossRoomProbeChargeWallHitArmed = false;
     BossRoomProbeMoveBlockEvent bossRoomProbeChargeWallHitEvent{};
     bool useGravity = true;

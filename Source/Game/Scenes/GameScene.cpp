@@ -340,7 +340,7 @@ void GameScene::Update(float deltaTime)
         InputSystem::SetCursorVisible(true);
     }
 
-#if _DEBUG
+//#if _DEBUG
     if (InputSystem::GetInputState("2", InputStateMask::Trigger))
     {
         auto& shader = Scene::GetCurrentScene()->GetSceneSettings().sceneShaderConstants;
@@ -376,7 +376,7 @@ void GameScene::Update(float deltaTime)
         savedState.ApplyScenePreset(Scene::GetCurrentScene());
     }
 
-#endif //_DEBUG
+//#endif //_DEBUG
 
 #endif // !USE_IMGUI
 
