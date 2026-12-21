@@ -1,3 +1,4 @@
+// ステージ上の環境・ギミックを担当するActorの宣言。
 #pragma once
 #include "Game/Actors/Stage/StageAsset.h"
 #include "Core/Actor.h"

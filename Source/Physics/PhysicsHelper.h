@@ -1,3 +1,4 @@
+// 物理シミュレーションと衝突判定を担当する機能の宣言。
 #pragma once
 
 #include <DirectXMath.h>

@@ -1,10 +1,11 @@
+// glTFƒ‚ƒfƒ‹‚Ì•`‰æAƒVƒƒƒhƒEAƒ}ƒeƒŠƒAƒ‹•\Œ»‚ÉŽg—p‚·‚éƒVƒF[ƒ_[B
 #include "GltfModel.hlsli"
 #include "Sampler.hlsli"
 
 #define BASE_COLOR_TEXTURE 0
 
-// ChargeTelegraphPlaneå°‚ç”¨ã®Unlitå‡ºåŠ›ã€‚
-// BaseColor Textureã¯ç™½é»’ã®å¼·åº¦/Alphaãƒžã‚¹ã‚¯ã¨ã—ã¦æ‰±ã„ã€Lightingã¯ä½¿ç”¨ã—ãªã„ã€‚
+// ChargeTelegraphPlaneê—p‚ÌUnlito—ÍB
+// BaseColor Texture‚Í”’•‚Ì‹­“x/Alphaƒ}ƒXƒN‚Æ‚µ‚Äˆµ‚¢ALighting‚ÍŽg—p‚µ‚È‚¢B
 Texture2D<float4> materialTextures[5] : register(t1);
 
 float4 main(VS_OUT pin) : SV_TARGET0
@@ -14,7 +15,7 @@ float4 main(VS_OUT pin) : SV_TARGET0
     float mask = 1.0f;
     if (m.pbrMetallicRoughness.basecolorTexture.index > -1)
     {
-        // ãƒžã‚¹ã‚¯ç”¨é€”ã®ãŸã‚ã€é€šå¸¸ã®BaseColorç”¨ã‚¬ãƒ³ãƒžè£œæ­£ã¯è¡Œã‚ãªã„ã€‚
+        // ƒ}ƒXƒN—p“r‚Ì‚½‚ßA’Êí‚ÌBaseColor—pƒKƒ“ƒ}•â³‚Ís‚í‚È‚¢B
         mask = saturate(materialTextures[BASE_COLOR_TEXTURE]
             .Sample(samplerStates[ANISOTROPIC], pin.texcoord).r);
     }

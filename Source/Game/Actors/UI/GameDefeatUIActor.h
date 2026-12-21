@@ -1,3 +1,4 @@
+﻿// ゲーム中のUI表示を担当するActorの宣言。
 #pragma once
 #include "Core/Actor.h"
 #include "Core/CoreColor.h"

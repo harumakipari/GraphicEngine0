@@ -1,3 +1,4 @@
+// •`‰æŒ‹‰Ê‚ÌF‚ğŒvZ‚·‚éPixel ShaderB
 #include "Constants.hlsli"
 
 struct VS_OUT

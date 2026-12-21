@@ -1,3 +1,4 @@
+// 複数シェーダーで共有する定数、構造体、補助関数を定義するインクルード。
 #ifndef VIEW_CONSTANTS_INCLUDE
 #define VIEW_CONSTANTS_INCLUDE
 

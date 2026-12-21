@@ -1,3 +1,4 @@
+// Vector の機能を定義するヘッダーファイル。
 #pragma once
 #include <DirectXMath.h>
 // 2 次元ベクトルの軽量構造体。

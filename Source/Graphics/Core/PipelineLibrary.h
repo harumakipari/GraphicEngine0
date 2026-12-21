@@ -1,3 +1,4 @@
+// 描画機能を担当するクラス・データの宣言。
 #pragma once
 
 #include <string>

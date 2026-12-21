@@ -1,3 +1,4 @@
+// TPS、ロックオン、演出用のゲームカメラを制御するActor。
 #pragma once
 #include "Camera.h"
 #include "Components/Controller/ControllerComponent.h"

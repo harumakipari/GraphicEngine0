@@ -1,3 +1,4 @@
+// ポイントライトを適用したモデル描画用Pixel Shader。
 #include "GltfModel.hlsli"
 
 GBUFFER_PS_OUT main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
@@ -15,13 +16,13 @@ GBUFFER_PS_OUT main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
 
     emissive *= 0.8 + 0.4 * n;
 
-// --- コア ---
+    // --- コア ---
     float2 uv = pin.texcoord;
     float2 centered = uv - 0.5;
 
     centered.y *= 1.5;
 
-// 歪み
+    // 歪み
     float distort =
     sin(pin.wPosition.y * 10 + elapsedTime * 3) * 0.05;
 
@@ -29,33 +30,33 @@ GBUFFER_PS_OUT main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
 
     float dist = length(centered);
 
-// コア
+    // コア
     float core = smoothstep(0.6, 0.0, dist);
 
-// 下強く
+    // 下強く
     float vertical = 1.0 - uv.y;
     core *= vertical;
 
-// 強調
+    // 強調
     core = pow(core, 1.5);
 
-// --- 色レイヤー ---
+    // --- 色レイヤー ---
     float3 coreColor = float3(1.0, 1.0, 1.0);
     float3 yellow = float3(1.0, 0.8, 0.2);
     float3 orange = float3(1.0, 0.3, 0.0);
 
-// 中心（白）
+    // 中心（白）
     emissive = lerp(emissive, coreColor * emissionPower, core * 0.8);
 
-// 中間（黄色）
+    // 中間（黄色）
     float mid = saturate(core * 2.0);
     emissive = lerp(emissive, yellow * emissionPower, mid * 0.3);
 
-// 外側（オレンジ）
+    // 外側（オレンジ）
     float outer = 1.0 - core;
     emissive = lerp(emissive, orange * emissionPower, outer * 0.5);
 
-// 外側暗く
+    // 外側暗く
     emissive *= lerp(0.4, 1.0, core);
 
     // 元々wは１だったがスカイマップなどの時に使用するため、２は点光源であることを示すフラグ

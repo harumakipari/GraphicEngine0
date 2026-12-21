@@ -1,3 +1,4 @@
+﻿// Sceneの保存、読込、配置編集を行う開発ツール。
 #pragma once
 #include <fstream>
 #include <json.hpp>

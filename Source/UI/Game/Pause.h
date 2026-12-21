@@ -1,3 +1,4 @@
+// UI‚Ì•`‰æ‚Æ‘€ì‚ğ’S“–‚·‚éƒNƒ‰ƒX‚ÌéŒ¾B
 #pragma once
 #include "Core/Actor.h"
 #include "UI/Widgets/Widget.h"

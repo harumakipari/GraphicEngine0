@@ -1,3 +1,4 @@
+// StateMachine の機能を定義するヘッダーファイル。
 #pragma once
 #include <memory>
 #include <string>

@@ -1,3 +1,4 @@
+// GPUパーティクルの生成、更新、ソート、描画に使用するシェーダー。
 #include "ComputeParticle.hlsli"
 #include "Sampler.hlsli"
 

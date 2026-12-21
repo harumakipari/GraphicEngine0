@@ -1,3 +1,4 @@
+// 被写界深度を表現するポストエフェクトシェーダー。
 #include "Sampler.hlsli"
 Texture2D hdrColorBufferTexture : register(t0);
 

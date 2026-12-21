@@ -1,3 +1,4 @@
+﻿// プレイヤーキャラクターの操作、戦闘、表示を担当するActorの宣言。
 #pragma once
 #include "Game/Actors/Base/Character.h"
 

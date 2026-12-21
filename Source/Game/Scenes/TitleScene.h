@@ -1,3 +1,4 @@
+// ゲーム用シーンの初期化と進行を定義するヘッダーファイル。
 #pragma once
 
 #include "Engine/Scene/Scene.h"

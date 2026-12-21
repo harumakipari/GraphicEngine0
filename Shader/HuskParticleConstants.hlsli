@@ -1,3 +1,4 @@
+// ボス撃破時の粒子化演出に使用するGPUパーティクル用シェーダー。
 #ifndef HUSK_PARTICLE_CONSTANTS_INCLUDED
 #define HUSK_PARTICLE_CONSTANTS_INCLUDED
 

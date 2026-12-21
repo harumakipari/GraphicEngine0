@@ -1,3 +1,4 @@
+// スカイボックスまたはスカイマップを描画するシェーダー。
 #include "SkyMap.hlsli"
 #include "Sampler.hlsli"
 

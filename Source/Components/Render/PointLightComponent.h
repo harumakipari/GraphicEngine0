@@ -1,3 +1,4 @@
+// 点光源の色、強度、範囲を保持してLightManagerへ登録するComponent。
 #pragma once
 #include "Components/Base/SceneComponent.h"
 #include "Graphics/Core/LightManager.h"

@@ -1,3 +1,4 @@
+﻿// カメラの切替・追従・演出制御を担当するクラスの宣言。
 #pragma once
 #include <memory>
 #include <string>

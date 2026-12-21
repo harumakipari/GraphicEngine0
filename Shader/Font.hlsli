@@ -1,3 +1,4 @@
+// フォントテクスチャを描画するシェーダー。
 struct VS_OUT
 {
     float4 position : SV_POSITION;

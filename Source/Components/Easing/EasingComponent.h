@@ -1,3 +1,4 @@
+// Actorへ付加する機能Componentの宣言。
 #pragma once
 #include "Components/Base/SceneComponent.h"
 #include "Engine/Easing/EasingHandler.h"

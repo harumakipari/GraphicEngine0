@@ -1,3 +1,4 @@
+// スプライトUIを描画するシェーダー。
 #include "Sprite.hlsli"
 
 Texture2D colorMap : register(t0);

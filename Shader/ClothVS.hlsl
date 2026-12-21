@@ -1,3 +1,4 @@
+// クロスシミュレーションの計算または描画に使用するシェーダー。
 #include "GltfModel.hlsli"
 
 struct ClothVertex

@@ -1,3 +1,4 @@
+﻿// ShaderToy形式のシェーダーを読み込み、描画用リソースを管理するクラス。
 #ifndef SHADER_TOY_H
 #define SHADER_TOY_H
 

@@ -1,3 +1,4 @@
+// glTFモデルの描画、シャドウ、マテリアル表現に使用するシェーダー。
 #include "GltfModel.hlsli"
 
 VS_OUT main(float4 position : POSITION, float4 normal : NORMAL, float4 tangent : TANGENT, float2 texcoord[2] : TEXCOORD)
@@ -13,7 +14,6 @@ VS_OUT main(float4 position : POSITION, float4 normal : NORMAL, float4 tangent :
 
     normal.w = 0;
     vout.wNormal = normalize(mul(normal, world));
-    //vout.wNormal.xyz = normalize(mul(gbuffer1Normal, inverseTransposeWorld).xyz);
     vout.wNormal.w = 0;
 
     float sigma = tangent.w;

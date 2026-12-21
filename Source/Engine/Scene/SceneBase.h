@@ -1,3 +1,4 @@
+// 描画、ライト、ポストエフェクトを共通管理するSceneの基底クラス。
 #pragma once
 #include "Engine/Scene/Scene.h"
 #include "Graphics/Core/ConstantBuffer.h"

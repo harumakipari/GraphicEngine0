@@ -1,3 +1,4 @@
+// 複数シェーダーで共有する定数、構造体、補助関数を定義するインクルード。
 struct GBUFFER_PS_OUT
 {
     float4 albedo : SV_TARGET1;

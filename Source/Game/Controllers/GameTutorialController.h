@@ -1,3 +1,4 @@
+// ゲーム進行中の演出と状態遷移を制御するクラスの宣言。
 #pragma once
 
 class GameTutorialController

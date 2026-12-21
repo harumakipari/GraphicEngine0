@@ -1,3 +1,4 @@
+// モーションブラー用の速度情報またはブラーを計算するシェーダー。
 #include "MotionBlur.hlsli"
 #include "Sampler.hlsli"
 

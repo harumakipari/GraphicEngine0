@@ -1,3 +1,4 @@
+// TransformŠK‘w‚ğ‚ÂComponent‚ÌŠî’êƒNƒ‰ƒXB
 #pragma once
 
 #include <memory>

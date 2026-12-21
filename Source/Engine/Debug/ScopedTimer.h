@@ -1,3 +1,4 @@
+﻿// 自作エンジンの基盤機能を定義するヘッダーファイル。
 #pragma once
 #include <chrono>
 #include <string>
@@ -7,6 +8,7 @@
 #define CONCAT_IMPL(x,y) x##y
 #define CONCAT(x,y) CONCAT_IMPL(x,y)
 #define PROFILE_SCOPE(name) ScopedTimer CONCAT(timer_, __LINE__)(name)
+
 class ScopedTimer
 {
 public:

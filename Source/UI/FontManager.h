@@ -1,3 +1,4 @@
+﻿// UIの描画と操作を担当するクラスの宣言。
 #pragma once
 #include "Font.h"
 

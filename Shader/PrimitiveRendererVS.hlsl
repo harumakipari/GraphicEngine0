@@ -1,3 +1,4 @@
+// 描画用頂点データを変換するVertex Shader。
 #include "PrimitiveRenderer.hlsli"
 
 VS_OUT main(VS_IN vin)

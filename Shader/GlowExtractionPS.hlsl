@@ -1,3 +1,4 @@
+// Bloomの抽出・ぼかし・合成に使用するポストエフェクトシェーダー。
 #include "Bloom.hlsli"
 #include "Sampler.hlsli"
 

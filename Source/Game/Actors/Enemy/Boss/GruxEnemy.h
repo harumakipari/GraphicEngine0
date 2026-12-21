@@ -1,3 +1,4 @@
+// 敵キャラクターの挙動、戦闘、表示を担当するActorの宣言。
 #pragma once
 #include "Components/Controller/ControllerComponent.h"
 #include "Components/Effect/ParticleComponent.h"

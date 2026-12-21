@@ -1,3 +1,4 @@
+// ボス撃破時の粒子化演出に使用するGPUパーティクル用シェーダー。
 #include "HuskParticleConstants.hlsli"
 
 #include "ViewConstants.hlsli"

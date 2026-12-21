@@ -1,3 +1,4 @@
+// スケルタルアニメーションの再生、遷移、通知を制御する。
 #pragma once
 
 #include <string>

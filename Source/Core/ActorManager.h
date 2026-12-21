@@ -1,3 +1,4 @@
+// Scene内のActor生成、更新、破棄を管理するクラス。
 #pragma once
 #include <algorithm>
 #include <memory>

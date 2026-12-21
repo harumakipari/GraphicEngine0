@@ -1,3 +1,4 @@
+// ライトシャフトを含むボリューメトリックフォグを合成するPixel Shader。
 #include "FullScreenQuad.hlsli"
 #include "Constants.hlsli"
 #include "Sampler.hlsli"

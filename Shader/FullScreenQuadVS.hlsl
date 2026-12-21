@@ -1,3 +1,4 @@
+// 描画用頂点データを変換するVertex Shader。
 #include "FullScreenQuad.hlsli"
 
 VS_OUT main(in uint vertexId:SV_VERTEXID)

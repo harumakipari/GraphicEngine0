@@ -1,3 +1,4 @@
+// Actorへ付加する機能Componentの宣言。
 #pragma once
 
 #include <DirectXMath.h>

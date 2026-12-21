@@ -1,3 +1,4 @@
+﻿// ボス第二形態への移行演出を制御する。
 #pragma once
 
 #include <array>

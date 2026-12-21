@@ -1,3 +1,4 @@
+﻿// 画面全体に適用するポストエフェクトを管理するクラスの宣言。
 #pragma once
 #include <d3d11.h>
 #include <wrl.h>

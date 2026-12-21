@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿// Actorの基本機能とComponent所有を定義する基底クラス。
+#pragma once
 
 #include <string>
 #include <DirectXMath.h>

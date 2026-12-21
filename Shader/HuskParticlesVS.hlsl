@@ -1,3 +1,4 @@
+// ボス撃破時の粒子化演出に使用するGPUパーティクル用シェーダー。
 #include "HuskParticles.hlsli"
 
 VS_OUT main(uint vertex_id : SV_VERTEXID)

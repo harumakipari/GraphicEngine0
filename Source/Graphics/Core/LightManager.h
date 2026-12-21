@@ -1,3 +1,4 @@
+// シーン内ライトの収集とGPUへの送信を管理する。
 #pragma once
 #include <DirectXMath.h>
 #include <vector>

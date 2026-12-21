@@ -1,3 +1,4 @@
+// ƒQ[ƒ€’†‚ÌUI•\¦‚ğ’S“–‚·‚éActor‚ÌéŒ¾B
 #pragma once
 #include "Core/Actor.h"
 #include "Graphics/Sprite/Sprite.h"

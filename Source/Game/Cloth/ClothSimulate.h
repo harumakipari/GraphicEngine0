@@ -1,3 +1,4 @@
+// クロスシミュレーションの計算と描画連携を管理する。
 #pragma once
 #define NOMINMAX
 

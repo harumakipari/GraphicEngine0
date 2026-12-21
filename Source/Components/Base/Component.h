@@ -1,3 +1,4 @@
+// Actorに付加する機能部品の基底クラス。
 #pragma once
 
 #include <memory>

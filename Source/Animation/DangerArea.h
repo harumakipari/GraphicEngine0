@@ -1,3 +1,4 @@
+﻿// アニメーション再生と関連データを定義するヘッダーファイル。
 #pragma once
 #include <DirectXMath.h>
 #include <algorithm>

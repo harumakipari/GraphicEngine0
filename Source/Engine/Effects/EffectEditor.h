@@ -1,3 +1,4 @@
+// エフェクトデータを編集するImGuiベースの開発ツール。
 #pragma once
 #include "Engine/Effects/EffectManager.h"
 

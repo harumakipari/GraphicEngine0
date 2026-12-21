@@ -1,3 +1,4 @@
+// 描画用頂点データを変換するVertex Shader。
 #include "Trail.hlsli"
 #include "Constants.hlsli"
 

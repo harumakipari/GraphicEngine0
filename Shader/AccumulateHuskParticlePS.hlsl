@@ -1,3 +1,4 @@
+// •`‰æŒ‹‰Ê‚ÌF‚ğŒvZ‚·‚éPixel ShaderB
 #include "BidirectionalReflectanceDistributionFunction.hlsli"
 #include "ViewConstants.hlsli"
 #include "GltfModel.hlsli"
@@ -92,7 +93,7 @@ void main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
     T = normalize(T - N * dot(N, T));
     float3 B = normalize(cross(N, T) * sigma);
     
-    //èƒŒé¢ã«ã¤ã„ã¦ã¯ã€æ¥ç·šæ–¹å‘ã®åŸºåº•ãƒ™ã‚¯ãƒˆãƒ«ã¯ç¬¦å·ãŒåè»¢ã™ã‚‹ã€‚
+    //”w–Ê‚É‚Â‚¢‚Ä‚ÍAÚü•ûŒü‚ÌŠî’êƒxƒNƒgƒ‹‚Í•„†‚ª”½“]‚·‚éB
     if (isFrontFace == false)
     {
         T = -T;
@@ -110,7 +111,7 @@ void main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
         N = normalize((normalFactor.x * T) + (normalFactor.y * B) + (normalFactor.z * N));
     }
     
-    // ç‚¹å…‰æºã®å‡¦ç†
+    // “_ŒõŒ¹‚Ìˆ—
     float3 pointDiffuse = 0;
     float3 pointSpecular = 0;
     if (pointLightEnable != 0)
@@ -133,7 +134,7 @@ void main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
                 const float3 R = reflect(-LP, N);
                 const float3 H = normalize(V + LP);
 
-                float3 pLi = float3(pointLights[i].color.xyz) * pointLights[i].color.w; // å…‰ã®è¼ã
+                float3 pLi = float3(pointLights[i].color.xyz) * pointLights[i].color.w; // Œõ‚Ì‹P‚«
 
                 const float NoH = max(0.0, dot(N, H));
                 const float HoV = max(0.0, dot(H, V));
@@ -144,13 +145,13 @@ void main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
         }
     }
 
-    // å¹³è¡Œå…‰æºã®å‡¦ç†
+    // •½sŒõŒ¹‚Ìˆ—
     float3 diffuse = 0;
     float3 specular = 0;
 
-     // å„å…‰æºã«å¯¾ã™ã‚‹ã‚·ã‚§ãƒ¼ãƒ‡ã‚£ãƒ³ã‚°å‡¦ç†ã®ãƒ«ãƒ¼ãƒ—
+     // ŠeŒõŒ¹‚É‘Î‚·‚éƒVƒF[ƒfƒBƒ“ƒOˆ—‚Ìƒ‹[ƒv
     float3 L = normalize(-lightDirection.xyz);
-    float3 Li = float3(colorLight.x, colorLight.y, colorLight.z) * colorLight.w; //  å…‰ã®è¼ã
+    float3 Li = float3(colorLight.x, colorLight.y, colorLight.z) * colorLight.w; //  Œõ‚Ì‹P‚«
 
     const float NoL = max(0, 0.5 * dot(N, L) + 0.5);
     const float NoV = max(0, dot(N, V));
@@ -171,7 +172,7 @@ void main(VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
     }
 
 
- // ç”»åƒãƒ™ãƒ¼ã‚¹ã®ç…§æ˜
+ // ‰æ‘œƒx[ƒX‚ÌÆ–¾
     float3 iblDiffuse = IblRadianceLambertian(N, V, roughnessFactor, cDiff, f0) * iblIntensity;
     float3 iblSpecular = IblRadianceGgx(N, V, roughnessFactor, f0) * iblIntensity;
     float3 totalDiffuse = diffuse + pointDiffuse + iblDiffuse;

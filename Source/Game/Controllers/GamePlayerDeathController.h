@@ -1,3 +1,4 @@
+﻿// プレイヤー死亡時のカメラ、UI、復帰演出を制御する。
 #pragma once
 
 #include <array>

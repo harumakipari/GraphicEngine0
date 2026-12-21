@@ -1,3 +1,4 @@
+// GPUパーティクルおよびエフェクト機能を管理するクラスの宣言。
 #pragma once
 
 #include <memory>

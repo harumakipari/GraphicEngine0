@@ -1,3 +1,4 @@
+// 複数シェーダーで共有する定数、構造体、補助関数を定義するインクルード。
 #ifndef __IMAGE_BASED_LIGHTING__
 #define __IMAGE_BASED_LIGHTING__ 
 #include "Sampler.hlsli"

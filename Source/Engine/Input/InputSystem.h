@@ -1,3 +1,4 @@
+// キーボード、マウス、ゲームパッドの入力状態を管理するシステム。
 #pragma once
 
 #include <Windows.h>

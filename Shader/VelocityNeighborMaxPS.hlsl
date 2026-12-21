@@ -1,3 +1,4 @@
+// モーションブラー用の速度情報またはブラーを計算するシェーダー。
 #include "MotionBlur.hlsli"
 
 Texture2D<float4> tile_max_velocity : register(t1);

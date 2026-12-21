@@ -1,3 +1,4 @@
+// •`‰æ‘ÎÛ‚ğDirect3D‚Å•`‰æ‚·‚éƒŒƒ“ƒ_ƒ‰[‚ÌéŒ¾B
 #pragma once
 #include <wrl.h>
 #include <d3d11.h>

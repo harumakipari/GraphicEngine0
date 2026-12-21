@@ -1,3 +1,4 @@
+// Bloomの抽出・ぼかし・合成に使用するポストエフェクトシェーダー。
 #include "Sampler.hlsli"
 Texture2D hdrColorBufferTexture : register(t0);
 

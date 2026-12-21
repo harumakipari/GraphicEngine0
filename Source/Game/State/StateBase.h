@@ -1,3 +1,4 @@
+// StateBase の機能を定義するヘッダーファイル。
 #pragma once
 
 class Character;

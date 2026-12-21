@@ -1,3 +1,4 @@
+// 時間方向のアンチエイリアシングを適用するPixel Shader。
 #include "FullScreenQuad.hlsli"
 #include "Sampler.hlsli"
 Texture2D CurrentColor : register(t0);

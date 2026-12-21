@@ -1,3 +1,4 @@
+// スカイボックスまたはスカイマップを描画するシェーダー。
 #include "SkyMap.hlsli"
 
 VS_OUT main(in uint vertexid : SV_VERTEXID)

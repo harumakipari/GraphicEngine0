@@ -1,3 +1,4 @@
+// モーションブラー用の速度情報またはブラーを計算するシェーダー。
 #ifndef __MOTION_BLUR_HLSLI__
 #define __MOTION_BLUR_HLSLI__
 

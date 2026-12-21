@@ -1,10 +1,11 @@
+// スカイボックスまたはスカイマップを描画するシェーダー。
 #include "SkyMap.hlsli"
 
 #define POINT 0
 #define LINEAR 1
 #define ANISOTROPIC 2
 SamplerState sampler_states[3] : register(s0);
-Texture2D skymap : register(t0); // latitude-longitude mapped texture
+Texture2D skymap : register(t0); 
 
 float4 main(VS_OUT pin) : SV_TARGET
 {

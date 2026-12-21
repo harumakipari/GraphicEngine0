@@ -1,3 +1,4 @@
+// 自作エンジンの基盤機能を定義するヘッダーファイル。
 #pragma once
 #include "json.hpp"
 #include <fstream>

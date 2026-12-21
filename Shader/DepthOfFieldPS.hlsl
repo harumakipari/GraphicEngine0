@@ -1,3 +1,4 @@
+// 被写界深度を表現するポストエフェクトシェーダー。
 #include "Sampler.hlsli"
 #include "FullScreenQuad.hlsli"
 #include "Constants.hlsli"

@@ -1,3 +1,4 @@
+// スクリーンスペースアンビエントオクルージョンを計算するPixel Shader。
 #include "Sampler.hlsli"
 #include "Constants.hlsli"
 #include "Common.hlsli"

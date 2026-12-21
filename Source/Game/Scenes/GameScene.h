@@ -1,3 +1,4 @@
+// ゲームプレイ、戦闘進行、演出遷移を管理するメインシーン。
 #pragma once
 
 #include "Engine/Scene/Scene.h"

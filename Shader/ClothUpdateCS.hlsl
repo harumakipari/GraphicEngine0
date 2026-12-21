@@ -1,3 +1,4 @@
+// クロスシミュレーションの計算使用するシェーダー。
 struct ClothVertex
 {
     float3 position;
@@ -13,9 +14,9 @@ struct ClothVertex
 
 struct ClothEdge
 {
-    uint neighbor; // ・ｽﾗ接抵ｿｽ・ｽ_・ｽﾌイ・ｽ・ｽ・ｽf・ｽb・ｽN・ｽX
-    float3 delta; // ・ｽ・ｽ・ｽ・ｽ・ｽﾌ托ｿｽ・ｽﾎベ・ｽN・ｽg・ｽ・ｽ
-    float restLength; // ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ
+    uint neighbor; 
+    float3 delta; 
+    float restLength; 
 };
 
 cbuffer PRIMITIVE_CONSTANT_BUFFER : register(b0)

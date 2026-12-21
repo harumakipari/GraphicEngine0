@@ -1,3 +1,4 @@
+// 描画用リソースの読込と管理を行うクラスの宣言。
 #pragma once
 
 namespace ModelTypes

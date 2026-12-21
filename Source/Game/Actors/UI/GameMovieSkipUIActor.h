@@ -1,3 +1,4 @@
+// ムービースキップの案内表示と入力受付を管理するUI Actor。
 #pragma once
 #include "Core/Actor.h"
 #include "Graphics/Sprite/Sprite.h"

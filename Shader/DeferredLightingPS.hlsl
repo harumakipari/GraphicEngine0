@@ -1,3 +1,4 @@
+// GBufferから遅延ライティングを計算するPixel Shader。
 #include "FullScreenQuad.hlsli"
 #include "Constants.hlsli"
 #include "BidirectionalReflectanceDistributionFunction.hlsli"

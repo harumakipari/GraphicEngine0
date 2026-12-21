@@ -1,3 +1,4 @@
+﻿// ボス撃破時のGPU粒子化演出を管理するシステム。
 #pragma once
 
 #include <d3d11.h>

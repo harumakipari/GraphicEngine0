@@ -1,3 +1,4 @@
+// ポイントライトを適用したモデル描画用Pixel Shader。
 #include "GltfModel.hlsli"
 
 GBUFFER_PS_OUT main(INSTANCE_VS_OUT pin, bool isFrontFace : SV_IsFrontFace)

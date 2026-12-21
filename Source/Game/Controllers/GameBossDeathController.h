@@ -1,3 +1,4 @@
+﻿// ボス撃破後のとどめ演出、粒子化、結果遷移を制御する。
 #pragma once
 
 #include <array>

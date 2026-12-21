@@ -1,3 +1,5 @@
+// 複数シェーダーで共有する定数、構造体、補助関数を定義するインクルード。
+
 #ifndef _SAMPLER_STATE
 #define _SAMPLER_STATE
 

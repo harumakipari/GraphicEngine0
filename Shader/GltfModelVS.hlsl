@@ -1,3 +1,4 @@
+// glTFモデルの描画、シャドウ、マテリアル表現に使用するシェーダー。
 #include "GltfModel.hlsli"
 
 VS_OUT main(VS_IN vin)

@@ -1,3 +1,4 @@
+// スクリーンスペース反射を計算するPixel Shader。
 #include "Sampler.hlsli"
 #include "FullScreenQuad.hlsli"
 #include "Constants.hlsli"
