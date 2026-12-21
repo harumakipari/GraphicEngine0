@@ -6,6 +6,7 @@
 #pragma comment(lib, "xinput.lib")
 
 #include <DirectXMath.h>
+#include <array>
 #include <unordered_map>
 #include <memory>
 #include <string>
@@ -229,6 +230,27 @@ public:
         return rawGamepadButtonsPrevious != 0 || rawGamepadLeftTriggerPressed || rawGamepadRightTriggerPressed;
     }
 
+    static bool IsAnyKeyboardButtonTriggeredRaw()
+    {
+        for (size_t index = 0; index < rawKeyboardPressed.size(); ++index)
+        {
+            if (rawKeyboardPressed[index] && !rawKeyboardPressedPrevious[index])
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static bool IsAnyKeyboardButtonPressedRaw()
+    {
+        for (const bool pressed : rawKeyboardPressed)
+        {
+            if (pressed) return true;
+        }
+        return false;
+    }
+
     static bool IsGamepadButtonTriggeredRaw(const WORD button)
     {
         return (rawGamepadButtonsTriggered & button) != 0;
@@ -270,6 +292,8 @@ private:
     static inline bool rawGamepadLeftTriggerPressedPrevious = false;
     static inline bool rawGamepadRightTriggerPressed = false;
     static inline bool rawGamepadRightTriggerPressedPrevious = false;
+    static inline std::array<bool, 256> rawKeyboardPressed{};
+    static inline std::array<bool, 256> rawKeyboardPressedPrevious{};
     static inline DeadZoneMode deadZoneMode = DeadZoneMode::Circular;
     static inline int slot = 0;
 

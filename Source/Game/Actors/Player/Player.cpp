@@ -2857,6 +2857,9 @@ void Player::CreateUI()
         rushGuideImageComponent->SetVisible(false);
         uiManager->Add(rushGuideImageComponent);
 
+        rushGuideImageController = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_x_a_b.png");
+        rushGuideImageKeyboard = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_opacity.png");
+
         rushButtonImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_y.png", "RushY");
         rushButtonImageComponent->SetWorldPosition(rushButtonPosition);
         rushButtonImageComponent->SetScale({ rushButtonBaseScale.x * 0.8f,rushButtonBaseScale.y * 0.8f });
@@ -2864,6 +2867,9 @@ void Player::CreateUI()
         rushButtonImageComponent->SetPivot({ 0.5f, 0.5f });
         rushButtonImageComponent->SetVisible(false);
         uiManager->Add(rushButtonImageComponent);
+
+        rushButtonImageController = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_y.png");
+        rushButtonImageKeyboard = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_mouseLeft.png");
 
         rushWordImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_word.png", "RushWord");
         rushWordImageComponent->SetWorldPosition(rushWordPosition);
@@ -2893,9 +2899,9 @@ void Player::CreateUI()
         uiManager->Add(lockOnGuideButtonImageComponent);
 
         // ロックオンガイドのキーボード用のテクスチャ
-        lockOnGuideButtonKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/LT_button.png");
+        lockOnGuideButtonKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Q_button.png");
         // ロックオンガイドのコントローラー用のテクスチャ
-        lockOnGuideButtonControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Q_button.png");
+        lockOnGuideButtonControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/LT_button.png");
 
     }
 
@@ -3357,11 +3363,17 @@ void Player::SwitchGuideUIKeyboardAndController() const
     {
         // ロックオンのガイドのUI
         lockOnGuideButtonImageComponent->SetTexture(lockOnGuideButtonControllerTex);
+        // ラッシュのガイド
+        rushButtonImageComponent->SetTexture(rushButtonImageController);
+        rushGuideImageComponent->SetTexture(rushGuideImageController);
     }
     else
     {
         // ロックオンのガイドのUI
         lockOnGuideButtonImageComponent->SetTexture(lockOnGuideButtonKeyboardTex);
+        // ラッシュのガイド
+        rushButtonImageComponent->SetTexture(rushButtonImageKeyboard);
+        rushGuideImageComponent->SetTexture(rushGuideImageKeyboard);
     }
 
 }

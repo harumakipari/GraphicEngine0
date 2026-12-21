@@ -44,7 +44,9 @@ void GameMovieSkipUIActor::SetActiveMovieType(const MovieSkipType type)
     {
         ResetPresentation();
         movieSkipType = type;
-        waitingForButtonsReleased = type != MovieSkipType::None && InputSystem::IsAnyGamepadButtonPressedRaw();
+        waitingForButtonsReleased =
+            type != MovieSkipType::None &&
+            InputSystem::IsAnyGamepadButtonPressedRaw();
     }
 }
 
@@ -76,15 +78,19 @@ void GameMovieSkipUIActor::UpdatePresentation()
     if (movieSkipType == MovieSkipType::None || !movieSkipPromptImage)
         return;
 
+    const bool gamepadPressed = InputSystem::IsAnyGamepadButtonPressedRaw();
+    const bool keyboardPressed = InputSystem::IsAnyKeyboardButtonPressedRaw();
+
     if (waitingForButtonsReleased)
     {
         if (!InputSystem::IsAnyGamepadButtonPressedRaw())
+        {
             waitingForButtonsReleased = false;
+        }
         return;
     }
-
     const float deltaTime = Time::UnscaledDeltaTime();
-    const bool anyButtonTriggered = InputSystem::IsAnyGamepadButtonTriggeredRaw();
+    const bool anyButtonTriggered = InputSystem::IsAnyGamepadButtonTriggeredRaw() || InputSystem::IsAnyKeyboardButtonTriggeredRaw();
     const bool bTriggered = InputSystem::IsGamepadButtonTriggeredRaw(XINPUT_GAMEPAD_B);
     const bool skipTriggered = InputSystem::GetInputState("Escape");
     if (!movieSkipConfirmed)

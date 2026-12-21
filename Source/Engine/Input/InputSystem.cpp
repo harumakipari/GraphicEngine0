@@ -84,6 +84,16 @@ static DirectX::XMFLOAT2 GetStick(const XINPUT_GAMEPAD& pad, GamePadKeyType type
     return { x, y };
 }
 
+static bool IsKeyboardVirtualKey(const int vkey)
+{
+    return vkey != 0 &&
+        vkey != VK_LBUTTON &&
+        vkey != VK_RBUTTON &&
+        vkey != VK_MBUTTON &&
+        vkey != VK_XBUTTON1 &&
+        vkey != VK_XBUTTON2;
+}
+
 void InputKey::Update(float deltaTime)
 {
     oldPressTime = pressTime;
@@ -229,6 +239,7 @@ void InputSystem::Initialize()
     inputKeys["X"].emplace_back(std::make_unique<Keyboard>('X'));
     inputKeys["T"].emplace_back(std::make_unique<Keyboard>('T'));
     inputKeys["Y"].emplace_back(std::make_unique<Keyboard>('Y'));
+    inputKeys["Y"].emplace_back(std::make_unique<Mouse>(VK_LBUTTON));
     inputKeys["Backspace"].emplace_back(std::make_unique<Keyboard>(VK_BACK));
     inputKeys["Backspace"].emplace_back(std::make_unique<Keyboard>(XINPUT_GAMEPAD_B));
     inputKeys["Enter"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_A));
@@ -324,6 +335,14 @@ void InputSystem::Update(float deltaTime)
     rawGamepadRightTriggerPressedPrevious = rawGamepadRightTriggerPressed;
     rawGamepadLeftTriggerPressed = isGamePadConnected && state.Gamepad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
     rawGamepadRightTriggerPressed = isGamePadConnected && state.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+
+    rawKeyboardPressedPrevious = rawKeyboardPressed;
+    for (size_t index = 0; index < rawKeyboardPressed.size(); ++index)
+    {
+        const int vkey = static_cast<int>(index);
+        rawKeyboardPressed[index] = IsKeyboardVirtualKey(vkey) &&
+            (static_cast<USHORT>(GetAsyncKeyState(vkey)) & 0x8000) != 0;
+    }
 
     //ì¸óÕèÓïÒÇÃçXêV
     {

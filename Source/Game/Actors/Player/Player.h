@@ -459,6 +459,13 @@ private:
     std::shared_ptr<UIImageComponent> rushGuideImageComponent;
     std::shared_ptr<UIImageComponent> rushButtonImageComponent;
     std::shared_ptr<UIImageComponent> rushWordImageComponent;
+
+    // Rushガイドのキーボード、コントローラー用
+    std::shared_ptr<Sprite> rushGuideImageKeyboard;
+    std::shared_ptr<Sprite> rushGuideImageController;
+    std::shared_ptr<Sprite> rushButtonImageKeyboard;
+    std::shared_ptr<Sprite> rushButtonImageController;
+
     // ロックオンガイドのUI画像
     std::shared_ptr<UIImageComponent> lockOnGuideArrowImageComponent;
     std::shared_ptr<UIImageComponent> lockOnGuideButtonImageComponent;

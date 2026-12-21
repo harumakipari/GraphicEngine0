@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Actor.h"
+#include "Graphics/Sprite/Sprite.h"
 
 class UIImageComponent;
 
@@ -8,6 +9,7 @@ class GameBossDeathUIActor : public Actor
 public:
     explicit GameBossDeathUIActor(const std::string& name) : Actor(name) {}
     void Initialize(const Transform& transform) override;
+    void Update(float deltaTime) override;
     void Finalize() override;
     void SetFinishGuideVisible(bool visible);
     void UpdatePresentation();
@@ -41,4 +43,10 @@ private:
     std::shared_ptr<UIImageComponent> bossDeathFinishGuideImage;
     std::shared_ptr<UIImageComponent> bossDeathFinishButtonImage;
     std::shared_ptr<UIImageComponent> bossDeathFinishWordImage;
+
+    std::shared_ptr<Sprite> bossDeathGuideController;
+    std::shared_ptr<Sprite> bossDeathGuideKeyboard;
+
+    std::shared_ptr<Sprite> bossDeathButtonController;
+    std::shared_ptr<Sprite> bossDeathButtonKeyboard;
 };

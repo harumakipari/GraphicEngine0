@@ -7,26 +7,27 @@
 
 void GameBossDeathUIActor::Initialize(const Transform&)
 {
-    bossDeathFinishGuideImage = std::make_shared<UIImageComponent>(
-        "./Data/Textures/UI/Rush/rush_x_a_b.png", "BossDeathFinishGuide");
+    bossDeathFinishGuideImage = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_x_a_b.png", "BossDeathFinishGuide");
     bossDeathFinishGuideImage->SetSize(bossDeathFinishGuideSize);
     bossDeathFinishGuideImage->SetScale(bossDeathFinishGuideScale);
     bossDeathFinishGuideImage->SetPivot({ 0.5f, 0.5f });
     bossDeathFinishGuideImage->SetVisible(false);
     GetOwnerScene()->GetUIManager()->Add(bossDeathFinishGuideImage);
 
-    bossDeathFinishButtonImage = std::make_shared<UIImageComponent>(
-        "./Data/Textures/UI/Rush/rush_y.png", "BossDeathFinishY");
+    bossDeathGuideController = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_x_a_b.png");
+    bossDeathGuideKeyboard = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_opacity.png");
+
+    bossDeathFinishButtonImage = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_y.png", "BossDeathFinishY");
     bossDeathFinishButtonImage->SetSize(bossDeathFinishButtonSize);
-    bossDeathFinishButtonImage->SetScale({
-        bossDeathFinishButtonBaseScale.x * 0.8f,
-        bossDeathFinishButtonBaseScale.y * 0.8f });
+    bossDeathFinishButtonImage->SetScale({ bossDeathFinishButtonBaseScale.x * 0.8f,bossDeathFinishButtonBaseScale.y * 0.8f });
     bossDeathFinishButtonImage->SetPivot({ 0.5f, 0.5f });
     bossDeathFinishButtonImage->SetVisible(false);
     GetOwnerScene()->GetUIManager()->Add(bossDeathFinishButtonImage);
 
-    bossDeathFinishWordImage = std::make_shared<UIImageComponent>(
-        "./Data/Textures/UI/Rush/finish_word.png", "BossDeathFinishWord");
+    bossDeathButtonController = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_y.png");
+    bossDeathButtonKeyboard = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Rush/rush_mouseLeft.png");
+
+    bossDeathFinishWordImage = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/finish_word.png", "BossDeathFinishWord");
     bossDeathFinishWordImage->SetSize(bossDeathFinishWordSize);
     bossDeathFinishWordImage->SetScale(bossDeathFinishWordScale);
     bossDeathFinishWordImage->SetPivot({ 0.5f, 0.5f });
@@ -34,20 +35,45 @@ void GameBossDeathUIActor::Initialize(const Transform&)
     GetOwnerScene()->GetUIManager()->Add(bossDeathFinishWordImage);
 }
 
+void GameBossDeathUIActor::Update(float deltaTime)
+{
+    bool isController = InputSystem::IsGamepadConnected();
+    if (isController)
+    {
+        if (bossDeathFinishGuideImage)
+        {
+            bossDeathFinishGuideImage->SetTexture(bossDeathGuideController);
+        }
+        if (bossDeathFinishButtonImage)
+        {
+            bossDeathFinishButtonImage->SetTexture(bossDeathButtonController);
+        }
+    }
+    else
+    {
+        if (bossDeathFinishGuideImage)
+        {
+            bossDeathFinishGuideImage->SetTexture(bossDeathGuideKeyboard);
+        }
+        if (bossDeathFinishButtonImage)
+        {
+            bossDeathFinishButtonImage->SetTexture(bossDeathButtonKeyboard);
+        }
+    }
+
+}
+
+
 void GameBossDeathUIActor::SetFinishGuideVisible(const bool visible)
 {
     bossDeathFinishUIVisible = visible;
     bossDeathFinishUIAlpha = 0.0f;
     bossDeathFinishUIPulseTimer = 0.0f;
-    bossDeathFinishUIPulsePhase = visible
-        ? BossDeathFinishPromptAnimationPhase::AppearGrow
-        : BossDeathFinishPromptAnimationPhase::Hidden;
+    bossDeathFinishUIPulsePhase = visible ? BossDeathFinishPromptAnimationPhase::AppearGrow : BossDeathFinishPromptAnimationPhase::Hidden;
 
     const auto offsetPosition = [this](const DirectX::XMFLOAT2& base)
         {
-            return DirectX::XMFLOAT2{
-                base.x + bossDeathFinishUIPositionOffset.x,
-                base.y + bossDeathFinishUIPositionOffset.y };
+            return DirectX::XMFLOAT2{ base.x + bossDeathFinishUIPositionOffset.x,base.y + bossDeathFinishUIPositionOffset.y };
         };
     const CoreColor transparent{ 1.0f, 1.0f, 1.0f, 0.0f };
 
@@ -210,20 +236,20 @@ void GameBossDeathUIActor::Finalize()
 void GameBossDeathUIActor::DrawImGuiDetails()
 {
 #ifdef USE_IMGUI
-        ImGui::SeparatorText("Finish UI");
-        ImGui::DragFloat2("Finish UI Position Offset",
-            &bossDeathFinishUIPositionOffset.x, 1.0f);
-        ImGui::DragFloat2("Finish Word Position",
-            &bossDeathFinishWordPosition.x, 1.0f);
-        ImGui::DragFloat2("Finish Guide Position",
-            &bossDeathFinishGuidePosition.x, 1.0f);
-        ImGui::DragFloat2("Finish Y Button Position",
-            &bossDeathFinishButtonPosition.x, 1.0f);
-        ImGui::DragFloat2("Finish Word Scale",
-            &bossDeathFinishWordScale.x, 0.01f);
-        ImGui::DragFloat2("Finish Guide Scale",
-            &bossDeathFinishGuideScale.x, 0.01f);
-        ImGui::DragFloat2("Finish Y Button Scale",
-            &bossDeathFinishButtonBaseScale.x, 0.01f);
+    ImGui::SeparatorText("Finish UI");
+    ImGui::DragFloat2("Finish UI Position Offset",
+        &bossDeathFinishUIPositionOffset.x, 1.0f);
+    ImGui::DragFloat2("Finish Word Position",
+        &bossDeathFinishWordPosition.x, 1.0f);
+    ImGui::DragFloat2("Finish Guide Position",
+        &bossDeathFinishGuidePosition.x, 1.0f);
+    ImGui::DragFloat2("Finish Y Button Position",
+        &bossDeathFinishButtonPosition.x, 1.0f);
+    ImGui::DragFloat2("Finish Word Scale",
+        &bossDeathFinishWordScale.x, 0.01f);
+    ImGui::DragFloat2("Finish Guide Scale",
+        &bossDeathFinishGuideScale.x, 0.01f);
+    ImGui::DragFloat2("Finish Y Button Scale",
+        &bossDeathFinishButtonBaseScale.x, 0.01f);
 #endif
 }
