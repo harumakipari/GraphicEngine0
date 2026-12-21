@@ -6,6 +6,7 @@
 #include "Physics/CollisionFunction.h"
 #include "Engine/Scene/Scene.h"
 #include "Engine/Utility/Time.h"
+#include "Engine/Framework/Framework.h"
 
 
 bool DarkCameraActor::HasValidLockOnTarget() const
@@ -58,12 +59,24 @@ void DarkCameraActor::Update(float deltaTime)
     const bool preservePrisonOpeningReturnPose =
         holdPrisonOpeningTpsReturnPoseForOneUpdate;
     holdPrisonOpeningTpsReturnPoseForOneUpdate = false;
+    const auto scene = GetOwnerScene();
+    const auto cameraManager = scene ? scene->GetCameraManager() : nullptr;
+    bool mouseLookEnabled = scene && !scene->IsPaused() && cameraManager &&
+        !cameraManager->IsUseDebug() && !cameraManager->IsUseCinematic() &&
+        !cameraManager->IsUseMovie() && !InputSystem::IsGamepadConnected() &&
+        InputSystem::IsApplicationWindowFocused();
+#ifdef USE_IMGUI
+    mouseLookEnabled = mouseLookEnabled && !Framework::showEditor;
+#endif
+    InputSystem::SetMouseLookCursorLocked(mouseLookEnabled);
 
     UpdateCameraPose(deltaTime, playerPos, preservePrisonOpeningReturnPose);
     ApplyCameraFov(preservePrisonOpeningReturnPose);
     ResolvePostPoseCollision(deltaTime, preservePrisonOpeningReturnPose);
     ApplyPostCollisionFov(deltaTime, preservePrisonOpeningReturnPose);
     CommitCameraPose();
+    if (mouseLookEnabled)
+        InputSystem::UpdateMouseLookCursor();
 }
 
 void DarkCameraActor::UpdateCameraPose(float deltaTime, const DirectX::XMFLOAT3& playerPos, const bool preservePrisonOpeningReturnPose)
@@ -832,7 +845,9 @@ void DarkCameraActor::UpdateBlend(float deltaTime)
 void DarkCameraActor::UpdateFocusCameraReset(float deltaTime)
 {
     const auto rightStick = inputComponent->GetIntent().rightMove;
-    if (std::abs(rightStick.x) > FLT_EPSILON || std::abs(rightStick.y) > FLT_EPSILON)
+    const auto mouseLookDelta = inputComponent->GetIntent().mouseLookDelta;
+    if (std::abs(rightStick.x) > FLT_EPSILON || std::abs(rightStick.y) > FLT_EPSILON ||
+        std::abs(mouseLookDelta.x) > FLT_EPSILON || std::abs(mouseLookDelta.y) > FLT_EPSILON)
     {
         isFocusCameraResetActive = false;
         UpdateDesiredRotation(deltaTime);
@@ -924,8 +939,10 @@ void DarkCameraActor::UpdateDesiredRotation(float deltaTime)
     auto intent = inputComponent->GetIntent();
     // 右スティックの入力値
     DirectX::XMFLOAT2 rightStick = intent.rightMove;
-    const float rightStickMagnitude = std::sqrt(
-        rightStick.x * rightStick.x + rightStick.y * rightStick.y);
+    const DirectX::XMFLOAT2 mouseLookDelta = intent.mouseLookDelta;
+    const float mouseYaw = mouseLookDelta.x * mouseLookSensitivity;
+    const float mousePitch = mouseLookDelta.y * mouseLookSensitivity;
+    const float rightStickMagnitude = std::sqrt(rightStick.x * rightStick.x + rightStick.y * rightStick.y);
     switch (currentMode)
     {
     case CameraMode::TPS:
@@ -934,9 +951,15 @@ void DarkCameraActor::UpdateDesiredRotation(float deltaTime)
         {
             CancelOffscreenAttackAssist();
         }
+        if (std::abs(mouseLookDelta.x) > FLT_EPSILON || std::abs(mouseLookDelta.y) > FLT_EPSILON)
+        {
+            CancelOffscreenAttackAssist();
+        }
         // 右スティックがYawになる
         desiredYaw += rightStick.x * rotateSpeed * deltaTime;
         desiredPitch += rightStick.y * rotateSpeed * deltaTime;
+        desiredYaw += mouseYaw;
+        desiredPitch -= mousePitch;
         UpdateOffscreenAttackAssist(deltaTime);
         break;
     case CameraMode::Focus:
@@ -945,6 +968,8 @@ void DarkCameraActor::UpdateDesiredRotation(float deltaTime)
             // 右スティックを動かす
             desiredYaw += rightStick.x * rotateSpeed * deltaTime;
             desiredPitch += rightStick.y * rotateSpeed * deltaTime;
+            desiredYaw += mouseYaw;
+            desiredPitch -= mousePitch;
         }
         break;
     case CameraMode::LockOn:
@@ -974,6 +999,8 @@ void DarkCameraActor::UpdateDesiredRotation(float deltaTime)
                     // 右スティックを動かす
                     desiredYaw += rightStick.x * rotateSpeed * deltaTime;
                     desiredPitch += rightStick.y * rotateSpeed * deltaTime;
+                    desiredYaw += mouseYaw;
+                    desiredPitch -= mousePitch;
                 }
             }
         }
@@ -2156,6 +2183,7 @@ void DarkCameraActor::DrawImGuiDetails()
     }
 
     ImGui::DragFloat(U8("右スティックの回転速度"), &rotateSpeed, 0.1f, 0.0f, 10.0f);
+    ImGui::DragFloat("Mouse Look Sensitivity", &mouseLookSensitivity, 0.0001f, 0.0001f, 0.05f, "%.4f");
     ImGui::DragFloat(U8("フォーカス距離"), &focusDistance, 0.1f, 0.0f, 10.0f);
     ImGui::DragFloat(U8("最小ピッチ角度"), &minPitchDegree, 0.1f, -90.0f, 90.0f);
     ImGui::DragFloat(U8("最大ピッチ角度"), &maxPitchDegree, 0.1f, -90.0f, 90.0f);

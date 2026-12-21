@@ -326,12 +326,15 @@ bool GameBossDeathController::SkipToFinishPrompt(const Context& context)
         return false;
     }
 
-    // Finish staging can bypass the remaining damage-flash decay.
     gruxEnemyActor->ClearDamageFlash();
     ClampBossDeathPreviewTuning(player, gruxEnemyActor);
     if (cinemaCameraActor)
+    {
         if (auto* camera = dynamic_cast<CinematicCameraComponent*>(cinemaCameraActor->GetCameraComponent()))
+        {
             camera->SetDebugInputEnabled(false);
+        }
+    }
     gruxEnemyActor->StopBossDeathCinematicOneShots();
     if (bossDeathVoiceAudio)
     {
@@ -376,11 +379,9 @@ bool GameBossDeathController::SkipToFinishPrompt(const Context& context)
         controller->ReleaseHeldAnimationPose();
         controller->ResetAnimationRate();
         player->PlayBodyAnimation("Result_Recall", false, true, 0.0f, true);
-        if (!controller->SetPlaybackRange(0.0f, bossDeathRecallPromptMinTime) ||
-            !controller->HoldAnimationPose("Result_Recall", bossDeathRecallPromptTime))
+        if (!controller->SetPlaybackRange(0.0f, bossDeathRecallPromptMinTime) || !controller->HoldAnimationPose("Result_Recall", bossDeathRecallPromptTime))
         {
-            Logger::Error(Logger::LogCategory::System,
-                "Failed to hold Result_Recall for boss death skip");
+            Logger::Error(Logger::LogCategory::System, "Failed to hold Result_Recall for boss death skip");
         }
     }
 
@@ -403,8 +404,7 @@ bool GameBossDeathController::SkipToFinishPrompt(const Context& context)
         if (!controller->SetPlaybackRange(bossDeathFwdStartTime, bossDeathFwdEndTime) ||
             !controller->HoldAnimationPose("Death_B_0", bossDeathFwdPromptTime))
         {
-            Logger::Error(Logger::LogCategory::System,
-                "Failed to hold Death_B_0 for boss death skip");
+            Logger::Error(Logger::LogCategory::System, "Failed to hold Death_B_0 for boss death skip");
         }
     }
 
@@ -430,16 +430,15 @@ bool GameBossDeathController::SetupBossDeathCinematic(const Context& context)
     auto* gruxEnemyActor = context.boss;
     auto* cinemaCameraActor = context.cameraActor;
     auto* cameraManager = context.cameraManager;
-    auto* bossDeathUIActor = context.finishUI;
-    auto& bgmDirector = *context.bgm;
+
 
     if (!AreShotsLoaded() || !player || !gruxEnemyActor || !cinemaCameraActor)
         return false;
 
-    // SetupCinematic is entered only after FadeOut has set the overlay to full
-    // black. Release the combat pose latch before staging the Player or cameras.
     if (const auto controller = player->GetBodyAnimationController())
+    {
         controller->ReleaseLatchedVisualPose();
+    }
 
     if (const auto playerCapsule = std::dynamic_pointer_cast<ShapeComponent>(
         player->FindComponentByName("capsuleComponent")))
@@ -452,8 +451,6 @@ bool GameBossDeathController::SetupBossDeathCinematic(const Context& context)
         bossCapsule->DisableCollision();
     }
 
-    // Boss uses the Scream staging transform. Player starts from the shared
-    // Fall/Landing transform and approaches the Finish transform later.
     const auto fallPlayerPose = GetFallPlayerPose();
     const auto screamBossPose = GetScreamBossPose();
     player->SetPosition(fallPlayerPose.position);
@@ -470,8 +467,6 @@ bool GameBossDeathController::SetupBossDeathCinematic(const Context& context)
     if (!cameraManager->IsUseCinematic())
         cameraManager->ToggleCinematicCamera(context.scene);
 
-    // ToggleCinematicCamera copies the gameplay pose first. Overwrite every pose
-    // field and DOF in this same update so that copied pose is never rendered.
     CutToShot(Shot::Scream,
         cinemaCameraActor ? dynamic_cast<CinematicCameraComponent*>(cinemaCameraActor->GetCameraComponent()) : nullptr,
         *context.shader);
@@ -482,8 +477,7 @@ bool GameBossDeathController::SetupBossDeathCinematic(const Context& context)
     if (!controller || !controller->SetPlaybackRange(
         bossDeathRoarStartTime, bossDeathRoarEndTime))
     {
-        Logger::Error(Logger::LogCategory::System,
-            "Failed to set Ultimate_Roar_0 playback range for boss death preview");
+        Logger::Error(Logger::LogCategory::System, "Failed to set Ultimate_Roar_0 playback range for boss death preview");
     }
     return true;
 }
@@ -589,14 +583,12 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
     auto* player = context.player;
     auto* gruxEnemyActor = context.boss;
     auto* cinemaCameraActor = context.cameraActor;
-    auto* cameraManager = context.cameraManager;
     auto* bossDeathUIActor = context.finishUI;
     auto& bgmDirector = *context.bgm;
 
     ClampBossDeathPreviewTuning(player, gruxEnemyActor);
     bossDeathPhaseElapsed += deltaTime;
 
-    // Keep the boss held until capture hides its mesh, including a pending capture.
     if (bossDeathPhase == BossDeathPhase::HuskDelay ||
         bossDeathPhase == BossDeathPhase::HuskPreview)
         UpdateBossDeathScreamHold(gruxEnemyActor, deltaTime);
@@ -607,7 +599,6 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
         const float span = bossDeathFinishHoldMaxTime - bossDeathFinishHoldMinTime;
         if (span > 0.0f)
         {
-            // Remove whole round trips, then reflect overshoot as in Recall Prompt.
             const float advance = std::fmod(
                 bossDeathFinishHoldPlaybackRate * (std::max)(deltaTime, 0.0f), 2.0f * span);
             bossDeathFinishHoldTime += bossDeathFinishHoldDirection * advance;
@@ -719,8 +710,7 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
 
             controller->SetAnimationRate(bossDeathFwdPlaybackRate);
             gruxEnemyActor->PlayBodyAnimation("Death_B_0", false, true, bossDeathStunToDeathBlend, true);
-            if (!controller->SetPlaybackRange(
-                bossDeathFwdStartTime, bossDeathFwdEndTime))
+            if (!controller->SetPlaybackRange(bossDeathFwdStartTime, bossDeathFwdEndTime))
             {
                 Logger::Error(Logger::LogCategory::System, "Failed to set Death_Fwd playback range for boss death preview");
             }
@@ -839,11 +829,9 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
                 *context.shader);
             player->PlayBodyAnimation("Result_Recall", false, true, 0.15f, true);
             if (const auto controller = player->GetBodyAnimationController();
-                !controller || !controller->SetPlaybackRange(
-                    0.0f, bossDeathRecallPromptMinTime))
+                !controller || !controller->SetPlaybackRange(0.0f, bossDeathRecallPromptMinTime))
             {
-                Logger::Error(Logger::LogCategory::System,
-                    "Failed to set Result_Recall playback range for boss death preview");
+                Logger::Error(Logger::LogCategory::System, "Failed to set Result_Recall playback range for boss death preview");
             }
             bossDeathPhase = BossDeathPhase::RecallLeadIn;
             bossDeathPhaseElapsed = 0.0f;
@@ -854,9 +842,7 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
     case BossDeathPhase::RecallLeadIn:
     {
         UpdateBossDeathPromptLoop(gruxEnemyActor, deltaTime);
-        const auto controller = player
-            ? player->GetBodyAnimationController()
-            : nullptr;
+        const auto controller = player ? player->GetBodyAnimationController() : nullptr;
         if (controller &&
             controller->GetCurrentAnimationName() == "Result_Recall" &&
             !controller->IsPlayAnimation())
@@ -864,8 +850,7 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
             player->ClearTransientBattleActions();
             bossDeathRecallPromptTime = bossDeathRecallPromptMinTime;
             bossDeathRecallPromptDirection = 1.0f;
-            if (controller->HoldAnimationPose(
-                "Result_Recall", bossDeathRecallPromptTime))
+            if (controller->HoldAnimationPose("Result_Recall", bossDeathRecallPromptTime))
             {
                 bossDeathPhase = BossDeathPhase::RecallPingPong;
                 bossDeathPhaseElapsed = 0.0f;
@@ -905,9 +890,7 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
                 "Result_Recall", bossDeathRecallPromptTime);
         }
 
-        const bool finishTriggered = bossDeathFinishInputEnabled &&
-            InputSystem::GetInputState(
-                "Attack", InputStateMask::Trigger, DeviceFlags::GamePadOnly);
+        const bool finishTriggered = bossDeathFinishInputEnabled && InputSystem::GetInputState("Attack", InputStateMask::Trigger);
         if (finishTriggered)
         {
             bossDeathFinishInputEnabled = false;
@@ -916,13 +899,11 @@ bool GameBossDeathController::Update(const Context& context, const float deltaTi
             {
                 const float resumeTime = bossDeathRecallPromptTime;
                 controller->ReleaseHeldAnimationPose();
-                player->PlayBodyAnimation(
-                    "Result_Recall", false, false, 0.0f, true);
+                player->PlayBodyAnimation("Result_Recall", false, false, 0.0f, true);
                 if (!controller->SetPlaybackRange(
                     resumeTime, bossDeathRecallFinishHitTime))
                 {
-                    Logger::Error(Logger::LogCategory::System,
-                        "Failed to resume Result_Recall for boss finish preview");
+                    Logger::Error(Logger::LogCategory::System, "Failed to resume Result_Recall for boss finish preview");
                 }
             }
             player->ClearTransientBattleActions();

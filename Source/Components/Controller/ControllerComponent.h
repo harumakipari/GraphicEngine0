@@ -13,6 +13,7 @@ struct MoveIntent
 {
     DirectX::XMFLOAT3 leftMove;         // 左スティックの入力値
     DirectX::XMFLOAT2 rightMove;    // 右スティックの入力値
+    DirectX::XMFLOAT2 mouseLookDelta;
 };
 
 class InputComponent :public Component

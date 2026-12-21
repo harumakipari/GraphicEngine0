@@ -149,6 +149,11 @@ public:
 
     // マウスカーソルの移動量取得
     static void GetMouseDelta(int& x, int& y) { (x = mousePositionX[0] - mousePositionX[1], y = mousePositionY[0] - mousePositionY[1]); }
+    static void SetMouseLookCursorLocked(bool locked);
+    static void UpdateMouseLookCursor();
+    static bool IsMouseLookCursorLocked() { return mouseLookCursorLocked; }
+    static bool IsApplicationWindowFocused();
+
 
     // マウスカーソルの位置を取得
     static DirectX::XMFLOAT2 GetMousePositionScreen()
@@ -308,6 +313,7 @@ private:
     static inline int mousePositionY[2];
 
     static inline bool isGamePadConnected = false;
+    static inline bool mouseLookCursorLocked = false;
 
     static inline float viewportX = 0;
     static inline float viewportY = 0;

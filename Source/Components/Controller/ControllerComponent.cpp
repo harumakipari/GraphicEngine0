@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ControllerComponent.h"
+#include "Engine/Framework/Framework.h"
 
 #include <algorithm>
 
@@ -14,6 +15,7 @@ void InputComponent::Tick(float)
 {
     intent.leftMove = { 0,0,0 };
     intent.rightMove = { 0.0f,0.0f };
+    intent.mouseLookDelta = { 0.0f,0.0f };
 
     if (!InputSystem::IsInputEnabled())
         return;
@@ -41,6 +43,20 @@ void InputComponent::Tick(float)
 
         intent.rightMove.x = rx;
         intent.rightMove.y = ry;
+
+        bool mouseLookEnabled = !InputSystem::IsGamepadConnected() &&
+            InputSystem::IsMouseLookCursorLocked() && !scene->IsPaused() &&
+            InputSystem::IsApplicationWindowFocused();
+#ifdef USE_IMGUI
+        mouseLookEnabled = mouseLookEnabled && !Framework::showEditor;
+#endif
+        if (mouseLookEnabled)
+        {
+            int mouseDeltaX = 0;
+            int mouseDeltaY = 0;
+            InputSystem::GetMouseDelta(mouseDeltaX, mouseDeltaY);
+            intent.mouseLookDelta = { static_cast<float>(mouseDeltaX), static_cast<float>(mouseDeltaY) };
+        }
     }
 }
 

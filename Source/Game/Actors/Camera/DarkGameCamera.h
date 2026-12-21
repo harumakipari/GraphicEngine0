@@ -407,6 +407,7 @@ private:
 
     // ’²®’l
     float rotateSpeed = 2.0f;
+    float mouseLookSensitivity = 0.002f;
     float minPitchDegree = -50.0f; // pitch‚ÌÅ¬Šp“x
     float maxPitchDegree = 40.0f;  // pitch‚ÌÅ‘åŠp“x
     float focusDistance = 0.0f;

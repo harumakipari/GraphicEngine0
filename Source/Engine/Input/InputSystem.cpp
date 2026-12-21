@@ -426,6 +426,58 @@ void InputSystem::Update(float deltaTime)
     mousePositionY[0] = (LONG)cursor.y;
 }
 
+bool InputSystem::IsApplicationWindowFocused()
+{
+    return GetForegroundWindow() == Graphics::GetWindowHandle();
+}
+
+void InputSystem::SetMouseLookCursorLocked(const bool locked)
+{
+    if (mouseLookCursorLocked == locked)
+        return;
+
+    mouseLookCursorLocked = locked;
+    if (!mouseLookCursorLocked)
+    {
+        POINT cursor{};
+        GetCursorPos(&cursor);
+        ScreenToClient(Graphics::GetWindowHandle(), &cursor);
+        mousePositionX[0] = mousePositionX[1] = cursor.x;
+        mousePositionY[0] = mousePositionY[1] = cursor.y;
+        return;
+    }
+
+    if (!IsApplicationWindowFocused())
+    {
+        mouseLookCursorLocked = false;
+        return;
+    }
+
+    SetCursorVisible(false);
+    UpdateMouseLookCursor();
+}
+
+void InputSystem::UpdateMouseLookCursor()
+{
+    if (!mouseLookCursorLocked || !IsApplicationWindowFocused())
+        return;
+
+    const HWND hwnd = Graphics::GetWindowHandle();
+    RECT clientRect{};
+    GetClientRect(hwnd, &clientRect);
+
+    POINT cursor =
+    {
+        (clientRect.right - clientRect.left) / 2,
+        (clientRect.bottom - clientRect.top) / 2
+    };
+    ClientToScreen(hwnd, &cursor);
+    SetCursorPos(cursor.x, cursor.y);
+    ScreenToClient(hwnd, &cursor);
+    mousePositionX[0] = mousePositionX[1] = cursor.x;
+    mousePositionY[0] = mousePositionY[1] = cursor.y;
+}
+
 bool InputSystem::GetInputState(const std::string& action, InputStateMask state, DeviceFlags flag)
 {
     if (!inputEnabled)
