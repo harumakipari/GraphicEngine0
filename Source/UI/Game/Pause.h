@@ -32,9 +32,11 @@ private:
     void HideSelectionLines();
     void UpdatePauseButtonScales(float deltaTime);
     void ResetPauseButtonScales();
-    void ApplyButtonLayout();
+    void ApplyButtonLayout() const;
     float GetPauseButtonDisplayScale(const UIButtonComponent* button) const;
-    void SetPauseButtonAction(const std::shared_ptr<UIButtonComponent>& button, std::function<void()> action);
+    void SetPauseButtonAction(const std::shared_ptr<UIButtonComponent>& button, std::function<void()> action) const;
+
+    void SwitchControllerAndKeyboardUI() const;
 
     float MoveTowards(const float current, const float target, const float maxDelta)
     {
@@ -46,7 +48,15 @@ private:
 private:
     std::shared_ptr<UIImageComponent> pauseBackImage; 
     std::shared_ptr<UIImageComponent> pausePanel;
+    // キーボードとコントローラー
+    std::shared_ptr<Sprite> pausePanelKeyboard;
+    std::shared_ptr<Sprite> pausePanelController;
+
     std::shared_ptr<UIButtonComponent> menuButton;
+    // キーボードとコントローラー
+    std::shared_ptr<Sprite> menuButtonKeyboard;
+    std::shared_ptr<Sprite> menuButtonController;
+
     std::shared_ptr<UIButtonComponent> returnTitleButton;
     std::shared_ptr<UIButtonComponent> returnMainRoomButton;
     std::shared_ptr<UIButtonComponent> battleActionButton;

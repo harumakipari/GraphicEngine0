@@ -17,6 +17,7 @@ void InteractableActor::Initialize(const Transform& transform)
     uiManager->Add(interactUiComponent);
 
     controlButton = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/button_a.png");
+    keyboardButton = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/button_e.png");
 }
 
 
@@ -26,6 +27,10 @@ void InteractableActor::Update(float deltaTime)
     {
         interactUiComponent->SetTexture(controlButton);
         interactUiComponent->SetScale({ 0.6f,0.6f });
+    }
+    else
+    {
+        interactUiComponent->SetTexture(keyboardButton);
     }
     const auto scene = GetOwnerScene();
     const auto cameraManager = scene->GetCameraManager();

@@ -227,7 +227,10 @@ void GameBossDeathUIActor::Finalize()
 {
     SetFinishGuideVisible(false);
     for (const auto& image : { bossDeathFinishGuideImage, bossDeathFinishButtonImage, bossDeathFinishWordImage })
-        if (image) image->MarkPendingKill();
+    {
+        if (image)
+            image->MarkPendingKill();
+    }
     bossDeathFinishGuideImage.reset();
     bossDeathFinishButtonImage.reset();
     bossDeathFinishWordImage.reset();

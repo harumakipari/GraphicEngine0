@@ -324,7 +324,7 @@ void Player::Update(float deltaTime)
     {
         // 移動・State・Animation更新後にインタラクトを処理する。
         IInteractable* interactable = FindInteractable();
-        if (InputSystem::GetInputState("GamePadA", InputStateMask::Trigger))
+        if (InputSystem::GetInputState("Interact", InputStateMask::Trigger))
         {
             if (interactable)
             {

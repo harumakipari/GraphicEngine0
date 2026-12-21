@@ -92,7 +92,8 @@ void GameMovieSkipUIActor::UpdatePresentation()
     const float deltaTime = Time::UnscaledDeltaTime();
     const bool anyButtonTriggered = InputSystem::IsAnyGamepadButtonTriggeredRaw() || InputSystem::IsAnyKeyboardButtonTriggeredRaw();
     const bool bTriggered = InputSystem::IsGamepadButtonTriggeredRaw(XINPUT_GAMEPAD_B);
-    const bool skipTriggered = InputSystem::GetInputState("Escape");
+    const bool skipTriggered =
+        InputSystem::IsKeyboardButtonTriggeredRaw(VK_ESCAPE);
     if (!movieSkipConfirmed)
     {
         if (!movieSkipPromptVisible)

@@ -250,6 +250,13 @@ public:
         }
         return false;
     }
+    static bool IsKeyboardButtonTriggeredRaw(const int vkey)
+    {
+        return vkey >= 0 && vkey < static_cast<int>(rawKeyboardPressed.size()) &&
+            rawKeyboardPressed[static_cast<size_t>(vkey)] &&
+            !rawKeyboardPressedPrevious[static_cast<size_t>(vkey)];
+    }
+
 
     static bool IsGamepadButtonTriggeredRaw(const WORD button)
     {

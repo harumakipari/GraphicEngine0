@@ -243,7 +243,7 @@ void InputSystem::Initialize()
     inputKeys["Backspace"].emplace_back(std::make_unique<Keyboard>(VK_BACK));
     inputKeys["Backspace"].emplace_back(std::make_unique<Keyboard>(XINPUT_GAMEPAD_B));
     inputKeys["Enter"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_A));
-    inputKeys["Escape"].emplace_back(std::make_unique<Gamepad>(VK_ESCAPE));
+    inputKeys["Escape"].emplace_back(std::make_unique<Keyboard>(VK_ESCAPE));
     inputKeys["1"].emplace_back(std::make_unique<Keyboard>('1'));
 
     inputKeys["LockOn"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_LEFT_SHOULDER));  
@@ -259,6 +259,7 @@ void InputSystem::Initialize()
 
     inputKeys["Interact"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_A));
     inputKeys["Interact"].emplace_back(std::make_unique<Keyboard>(VK_RETURN));
+    inputKeys["Interact"].emplace_back(std::make_unique<Keyboard>('E'));
 
     inputKeys["Jump"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_X));     
     inputKeys["Jump"].emplace_back(std::make_unique<Keyboard>('X'));    
@@ -291,6 +292,7 @@ void InputSystem::Initialize()
 
     // É|Å[ÉYâÊñ 
     inputKeys["Pause"].emplace_back(std::make_unique<Keyboard>(VK_TAB));
+    inputKeys["Pause"].emplace_back(std::make_unique<Keyboard>(VK_ESCAPE));
     inputKeys["Pause"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_START));
 }
 

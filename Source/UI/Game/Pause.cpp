@@ -27,10 +27,19 @@ void Pause::Initialize(const Transform& transform)
 	pausePanel->SetPivot({ .5f,.5f }); pausePanel->SetScale({ .5f,.5f });
 	pausePanel->SetSize({ 1233, 1424 }); pausePanel->SetVisible(false); pausePanel->zOrder = 100; uiManager->Add(pausePanel);
 
+	// キーボードとコントローラー
+	pausePanelController = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Pause/pause_panel.png");
+	pausePanelKeyboard = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Pause/pause_panel_keyboard.png");
+
 	menuButton = std::make_shared<UIButtonComponent>("./Data/Textures/UI/Pause/menu.png", "menu");
 	menuButton->SetWorldPosition({ 1828, 1007 }); menuButton->SetPivot({ .5f,.5f }); menuButton->SetSize({ 140,140 });
 	menuButton->SetScale({ .8f,.8f }); menuButton->zOrder = 100; uiManager->Add(menuButton);
 	menuButton->onClick = [this]() { OpenPause(); };
+
+	// キーボードとコントローラー
+	menuButtonController = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Pause/menu.png");
+	menuButtonKeyboard = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Pause/menu_keyboard.png");
+
 
 	const auto configureButton = [](const std::shared_ptr<UIButtonComponent>& button)
 		{
@@ -132,8 +141,9 @@ bool Pause::CanOpenPause() const
 }
 
 void Pause::Update(float deltaTime)
-
 {
+	SwitchControllerAndKeyboardUI();
+
 	if (stopUpdate) return;
 
 	const auto resumeFromPause = [this]()
@@ -206,7 +216,13 @@ void Pause::ClosePause()
 
 void Pause::HideSelectionLines()
 {
-	for (const auto& line : { selectionLineLeft, selectionLineRight }) { if (line) { line->SetVisible(false); line->SetEnable(false); } }
+	for (const auto& line : { selectionLineLeft, selectionLineRight })
+	{
+	    if (line)
+	    {
+	        line->SetVisible(false); line->SetEnable(false);
+	    }
+	}
 	lastSelectedButton = nullptr; selectionLineAnimationProgress = 0;
 }
 
@@ -233,8 +249,14 @@ void Pause::UpdateSelectionLines()
 	const float lineHalfWidth = lineWidth * selectionLineScale.x * .5f;
 	const float offset = buttonHalfWidth + lineHalfWidth + selectionLineGap;
 	const auto position = selected->GetWorldPosition();
-	selectionLineLeft->SetWorldPosition({ position.x - offset, position.y + selectionLineYOffset }); selectionLineRight->SetWorldPosition({ position.x + offset, position.y + selectionLineYOffset });
-	for (const auto& line : { selectionLineLeft, selectionLineRight }) { line->SetSize({ lineWidth, selectionLineHeight }); line->SetScale({ selectionLineScale.x * selectionLineAnimationProgress, selectionLineScale.y }); line->SetVisible(true); line->SetEnable(true); }
+	selectionLineLeft->SetWorldPosition({ position.x - offset, position.y + selectionLineYOffset });
+    selectionLineRight->SetWorldPosition({ position.x + offset, position.y + selectionLineYOffset });
+	for (const auto& line : { selectionLineLeft, selectionLineRight })
+	{
+	    line->SetSize({ lineWidth, selectionLineHeight });
+	    line->SetScale({ selectionLineScale.x * selectionLineAnimationProgress, selectionLineScale.y });
+	    line->SetVisible(true); line->SetEnable(true);
+	}
 }
 
 void Pause::UpdatePauseButtonScales(float deltaTime)
@@ -282,7 +304,7 @@ void Pause::ResetPauseButtonScales()
 	resetScale(quitGameButton, quitGameButtonDisplayScale);
 }
 
-void Pause::ApplyButtonLayout()
+void Pause::ApplyButtonLayout() const
 {
 	const auto player = GetOwnerScene()->GetActorManager()->GetActorOfType<Player>();
 	const bool isBossBattle = player && player->IsBossBattle();
@@ -312,7 +334,7 @@ float Pause::GetPauseButtonDisplayScale(const UIButtonComponent* button) const
 	return pauseButtonBaseScale;
 }
 
-void Pause::SetPauseButtonAction(const std::shared_ptr<UIButtonComponent>& button, std::function<void()> action)
+void Pause::SetPauseButtonAction(const std::shared_ptr<UIButtonComponent>& button, std::function<void()> action) const
 {
 	if (!button)
 		return;
@@ -326,6 +348,33 @@ void Pause::SetPauseButtonAction(const std::shared_ptr<UIButtonComponent>& butto
 				action();
 		};
 }
+
+void Pause::SwitchControllerAndKeyboardUI() const
+{
+    if (InputSystem::IsGamepadConnected())
+    {
+        if (menuButton)
+        {
+			menuButton->SetTexture(menuButtonController);
+        }
+		if (pausePanel)
+		{
+			pausePanel->SetTexture(pausePanelController);
+		}
+    }
+	else
+	{
+		if (menuButton)
+		{
+			menuButton->SetTexture(menuButtonKeyboard);
+		}
+		if (pausePanel)
+		{
+			pausePanel->SetTexture(pausePanelKeyboard);
+		}
+	}
+}
+
 
 void Pause::DrawImGuiDetails()
 {
