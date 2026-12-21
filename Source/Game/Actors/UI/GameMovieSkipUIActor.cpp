@@ -16,7 +16,27 @@ void GameMovieSkipUIActor::Initialize(const Transform& transform)
     movieSkipPromptImage->SetEnable(false);
     movieSkipPromptImage->zOrder = 1100;
     GetOwnerScene()->GetUIManager()->Add(movieSkipPromptImage);
+
+    movieSkipControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/skip_B.png");
+    movieSkipKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/skip_esc.png");
 }
+
+void GameMovieSkipUIActor::Update(float deltaTime)
+{
+    if (movieSkipPromptImage)
+    {
+        bool isController = InputSystem::IsGamepadConnected();
+        if (isController)
+        {
+            movieSkipPromptImage->SetTexture(movieSkipControllerTex);
+        }
+        else
+        {
+            movieSkipPromptImage->SetTexture(movieSkipKeyboardTex);
+        }
+    }
+}
+
 
 void GameMovieSkipUIActor::SetActiveMovieType(const MovieSkipType type)
 {
@@ -66,7 +86,7 @@ void GameMovieSkipUIActor::UpdatePresentation()
     const float deltaTime = Time::UnscaledDeltaTime();
     const bool anyButtonTriggered = InputSystem::IsAnyGamepadButtonTriggeredRaw();
     const bool bTriggered = InputSystem::IsGamepadButtonTriggeredRaw(XINPUT_GAMEPAD_B);
-
+    const bool skipTriggered = InputSystem::GetInputState("Escape");
     if (!movieSkipConfirmed)
     {
         if (!movieSkipPromptVisible)
@@ -77,7 +97,7 @@ void GameMovieSkipUIActor::UpdatePresentation()
                 movieSkipPromptTimer = 0.0f;
             }
         }
-        else if (bTriggered)
+        else if (bTriggered || skipTriggered)
         {
             movieSkipConfirmed = true;
             movieSkipPromptVisible = false;
@@ -108,7 +128,7 @@ void GameMovieSkipUIActor::UpdatePresentation()
         movieSkipPromptFade = fadeTarget > movieSkipPromptFade ? (std::min)(movieSkipPromptFade + fadeStep, fadeTarget) : (std::max)(movieSkipPromptFade - fadeStep, fadeTarget);
     }
     float screenWidth, screenHeight;
-	Graphics::GetScreenSize(screenWidth, screenHeight); 
+    Graphics::GetScreenSize(screenWidth, screenHeight);
     screenHeight = 1080.0f;
     screenWidth = 1920.0f;
     movieSkipPromptImage->SetWorldPosition({ screenWidth - movieSkipPromptRightBottomOffset.x,screenHeight - movieSkipPromptRightBottomOffset.y });

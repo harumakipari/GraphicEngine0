@@ -101,8 +101,10 @@ void Pause::Initialize(const Transform& transform)
 			Framework::RequestExit();
 		});
 	uiManager->Add(quitGameButton);
-	uiManager->AddButton(returnTitleButton); uiManager->AddButton(backToRoomButton);
-	uiManager->AddButton(battleActionButton); uiManager->AddButton(quitGameButton);
+	uiManager->AddButton(returnTitleButton);
+    uiManager->AddButton(backToRoomButton);
+	uiManager->AddButton(battleActionButton);
+    uiManager->AddButton(quitGameButton);
 
 	selectionLineLeft = std::make_shared<UIImageComponent>("./Data/Textures/UI/Result/select_button_line.png", "PauseSelectLineLeft");
 	selectionLineRight = std::make_shared<UIImageComponent>("./Data/Textures/UI/Result/select_button_line.png", "PauseSelectLineRight");

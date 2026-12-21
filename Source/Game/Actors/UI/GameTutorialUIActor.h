@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Actor.h"
+#include "Graphics/Sprite/Sprite.h"
 
 class UIImageComponent;
 class StaticMeshComponent;
@@ -11,20 +12,41 @@ class GameTutorialUIActor : public Actor
 public:
     explicit GameTutorialUIActor(const std::string& name) : Actor(name) {}
     void Initialize(const Transform& transform) override;
+    void Update(float deltaTime) override;
     void Finalize() override;
     void DrawImGuiDetails()override;
 
     void UpdateExplanationLayout() const;
     void SetExplanationVisible(bool visible) const;
     void HidePrompts() const;
-    void UpdatePrompts(const DarkCameraActor& camera, const std::shared_ptr<SkeletonWarriorActor>& passive,
-        const std::shared_ptr<SkeletonWarriorActor>& dodge, bool showLt, bool showY, bool showX);
+    void UpdatePrompts(const DarkCameraActor& camera, const std::shared_ptr<SkeletonWarriorActor>& passive,const std::shared_ptr<SkeletonWarriorActor>& dodge, bool showLt, bool showY, bool showX);
     void HideRing() const;
     void UpdateRing(const DirectX::XMFLOAT3& position, float deltaTime);
 
 private:
-    std::shared_ptr<UIImageComponent> ltPrompt, yPrompt, xPrompt;
-    std::shared_ptr<UIImageComponent> explanation, closeImage;
+    // キーボードとコントローラー
+    void SwitchUIControllerAndKeyboard() const;
+
+private:
+    std::shared_ptr<UIImageComponent> lockOnPrompt;
+    std::shared_ptr<Sprite> lockOnKeyboardTex;
+    std::shared_ptr<Sprite> lockOnControllerTex;
+
+    std::shared_ptr<UIImageComponent> attackPrompt;
+    std::shared_ptr<Sprite> attackKeyboardTex;
+    std::shared_ptr<Sprite> attackControllerTex;
+
+    std::shared_ptr<UIImageComponent> dodgePrompt;
+    std::shared_ptr<Sprite> dodgeKeyboardTex;
+    std::shared_ptr<Sprite> dodgeControllerTex;
+
+    std::shared_ptr<UIImageComponent> explanation;
+    std::shared_ptr<UIImageComponent> closeImage;
+
+    std::shared_ptr<Sprite> closeKeyboardTex;
+    std::shared_ptr<Sprite> closeControllerTex;
+
+
     std::shared_ptr<StaticMeshComponent> ringMesh;
     DirectX::XMFLOAT2 explanationPosition{ 620.0f, 280.0f };
     DirectX::XMFLOAT2 explanationScale{ 0.40f, 0.40f };

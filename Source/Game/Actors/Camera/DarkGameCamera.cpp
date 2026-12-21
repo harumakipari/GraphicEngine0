@@ -1049,8 +1049,7 @@ void DarkCameraActor::UpdateLockOnComposition(float deltaTime)
 
     lockOnExistingAdaptiveDistance = activeProfile.distance + activeProfile.maxDistanceAdd * lockOnDistanceStrength;
     lockOnRequiredFramingDistance = CalculateRequiredLockOnFramingDistance();
-    desiredLockOnCameraDistance = ClampEnemyLockOnDistanceToProfile(
-        (std::max)(lockOnExistingAdaptiveDistance, lockOnRequiredFramingDistance), activeProfile);
+    desiredLockOnCameraDistance = ClampEnemyLockOnDistanceToProfile((std::max)(lockOnExistingAdaptiveDistance, lockOnRequiredFramingDistance), activeProfile);
     const float currentLockOnZoomSpeed = desiredLockOnCameraDistance > currentLockOnCameraDistance ? lockOnZoomOutSpeed : lockOnZoomInSpeed;
     const float zoomLerpRate = std::clamp(deltaTime * currentLockOnZoomSpeed, 0.0f, 1.0f);
     currentLockOnCameraDistance = std::lerp(currentLockOnCameraDistance, desiredLockOnCameraDistance, zoomLerpRate);

@@ -12,9 +12,10 @@ GBUFFER_PS_OUT main(INSTANCE_VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
     pout.gBuffer3Normal = float4(N.xyz, instanceObjectType); // world ãÛä‘
     pout.albedo = float4(1, 1, 1, 1); // âºÅBì_åıåπÇÕemissiveÇ≈êFÇÇ¬ÇØÇÈÇ©ÇÁÇ±Ç±Ç≈ÇÕîíÇ…ÇµÇƒÇ®Ç≠
 #if 1
+    float et= elapsedTime;
     float n =
-    sin(pin.wPosition.y * 15 + elapsedTime * 4) *
-    sin(pin.wPosition.x * 10 + elapsedTime * 3);
+    sin(pin.wPosition.y * 15 + et * 4) *
+    sin(pin.wPosition.x * 10 + et * 3);
 
     emissive *= 0.8 + 0.4 * n;
 
@@ -26,7 +27,7 @@ GBUFFER_PS_OUT main(INSTANCE_VS_OUT pin, bool isFrontFace : SV_IsFrontFace)
 
 // òcÇ›
     float distort =
-    sin(pin.wPosition.y * 10 + elapsedTime * 3) * 0.05;
+    sin(pin.wPosition.y * 10 + et * 3) * 0.05;
 
     centered.x += distort;
 

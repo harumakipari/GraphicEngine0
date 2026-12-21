@@ -20,9 +20,20 @@ void GameTutorialUIActor::Initialize(const Transform&)
         uiManager->Add(image);
         return image;
     };
-    ltPrompt = createPrompt("./Data/Textures/UI/operate_LT.png", "TutorialPassiveSkeletonLtPrompt", { 345.0f, 270.0f });
-    yPrompt = createPrompt("./Data/Textures/UI/operate_Y.png", "TutorialPassiveSkeletonYPrompt", { 184.0f, 279.0f });
-    xPrompt = createPrompt("./Data/Textures/UI/operate_X.png", "TutorialDodgeSkeletonXPrompt", { 184.0f, 279.0f });
+
+    lockOnPrompt = createPrompt("./Data/Textures/UI/operate_LT.png", "TutorialPassiveSkeletonLtPrompt", { 345.0f, 270.0f });
+    attackPrompt = createPrompt("./Data/Textures/UI/operate_Y.png", "TutorialPassiveSkeletonYPrompt", { 184.0f, 279.0f });
+    dodgePrompt = createPrompt("./Data/Textures/UI/operate_X.png", "TutorialDodgeSkeletonXPrompt", { 184.0f, 279.0f });
+
+    lockOnControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/operate_LT.png");
+    lockOnKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/operate_q.png");
+
+    attackControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/operate_Y.png");
+    attackKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/operate_mouseRight.png");
+
+    dodgeControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/operate_X.png");
+    dodgeKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/operate_space.png");
+
     explanation = std::make_shared<UIImageComponent>("./Data/Textures/UI/judge_dodge_operation.png", "JudgeDodgeOperationTutorial");
     explanation->SetSize({ 2226.0f, 375.0f });
     explanation->SetPivot({ 0.5f, 0.5f });
@@ -30,16 +41,22 @@ void GameTutorialUIActor::Initialize(const Transform&)
     explanation->zOrder = 120;
     explanation->SetVisible(false);
     uiManager->Add(explanation);
+
     closeImage = std::make_shared<UIImageComponent>("./Data/Textures/UI/close_a.png", "JudgeDodgeOperationTutorialClose");
     closeImage->SetSize({ 294.0f, 90.0f });
     closeImage->SetPivot({ 0.5f, 0.5f });
     closeImage->SetScale({ 0.25f, 0.25f });
     closeImage->zOrder = 121;
     closeImage->SetVisible(false);
+
+    closeKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/close_enter.png");
+    closeControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/close_a.png");
+
     uiManager->Add(closeImage);
     ringMesh = AddComponent<StaticMeshComponent>("TutorialDodgeGuideRingMesh");
     ringMesh->SetModel("./Data/Models/EffectModel/JumpTeregraphPlane.glb");
     if (ringMesh->model) for (auto& material : ringMesh->model->materials) material.data.alphaMode = 2;
+
     ringMesh->overrideDeferredPipelineName = "chargeTelegraphUnlitForward";
     ringMesh->overrideForwardPipelineName = "chargeTelegraphUnlitForward";
     ringMesh->SetIsCastShadow(false);
@@ -50,11 +67,26 @@ void GameTutorialUIActor::Initialize(const Transform&)
     ringMesh->plusAlphaCBuffer->data.objectType = ObjectType::NoLighting;
 }
 
+void GameTutorialUIActor::Update(float deltaTime)
+{
+    SwitchUIControllerAndKeyboard();
+}
+
 void GameTutorialUIActor::Finalize()
 {
-    for (const auto& ui : { ltPrompt, yPrompt, xPrompt, explanation, closeImage })
-        if (ui) { ui->SetVisible(false); ui->MarkPendingKill(); }
-    ltPrompt.reset(); yPrompt.reset(); xPrompt.reset(); explanation.reset(); closeImage.reset();
+    for (const auto& ui : { lockOnPrompt, attackPrompt, dodgePrompt, explanation, closeImage })
+    {
+        if (ui)
+        {
+            ui->SetVisible(false);
+            ui->MarkPendingKill();
+        }
+    }
+    lockOnPrompt.reset();
+    attackPrompt.reset();
+    dodgePrompt.reset();
+    explanation.reset();
+    closeImage.reset();
     ringMesh.reset();
 }
 
@@ -74,24 +106,24 @@ void GameTutorialUIActor::SetExplanationVisible(const bool visible) const
 
 void GameTutorialUIActor::HidePrompts() const
 {
-    ltPrompt->SetVisible(false);
-    yPrompt->SetVisible(false);
-    xPrompt->SetVisible(false);
+    lockOnPrompt->SetVisible(false);
+    attackPrompt->SetVisible(false);
+    dodgePrompt->SetVisible(false);
 }
 
-void GameTutorialUIActor::UpdatePrompts(const DarkCameraActor& camera,
-    const std::shared_ptr<SkeletonWarriorActor>& passive, const std::shared_ptr<SkeletonWarriorActor>& dodge,
-    const bool showLt, const bool showY, const bool showX)
+void GameTutorialUIActor::UpdatePrompts(const DarkCameraActor& camera,const std::shared_ptr<SkeletonWarriorActor>& passive, const std::shared_ptr<SkeletonWarriorActor>& dodge,const bool showLt, const bool showY, const bool showX)
 {
     HidePrompts();
-    const auto update = [&](const std::shared_ptr<SkeletonWarriorActor>& skeleton,
-        const std::shared_ptr<UIImageComponent>& image, const bool show, const DirectX::XMFLOAT2 extra)
+    const auto update = [&](const std::shared_ptr<SkeletonWarriorActor>& skeleton,const std::shared_ptr<UIImageComponent>& image, const bool show, const DirectX::XMFLOAT2 extra)
     {
-        if (!show || !skeleton || skeleton->IsDead() || skeleton->IsPendingKill()) return;
+        if (!show || !skeleton || skeleton->IsDead() || skeleton->IsPendingKill()) 
+            return;
         const auto target = skeleton->GetCameraTargetComponent();
-        if (!target) return;
+        if (!target)
+            return;
         const auto projection = camera.ProjectWorldPositionForUI(target->GetComponentLocation());
-        if (!projection.valid || !projection.inFront || !projection.insideViewport) return;
+        if (!projection.valid || !projection.inFront || !projection.insideViewport) 
+            return;
         auto position = ConvertScreenToUI(projection.screenPosition);
         position.x += promptOffset.x; position.y += promptOffset.y;
         position.x += extra.x; position.y += extra.y;
@@ -99,9 +131,9 @@ void GameTutorialUIActor::UpdatePrompts(const DarkCameraActor& camera,
         image->SetScale({ promptScale, promptScale });
         image->SetVisible(true);
     };
-    update(passive, ltPrompt, showLt, { 0.0f, 18.0f });
-    update(passive, yPrompt, showY, { 0.0f, -60.0f });
-    update(dodge, xPrompt, showX, { 0.0f, 0.0f });
+    update(passive, lockOnPrompt, showLt, { 0.0f, 18.0f });
+    update(passive, attackPrompt, showY, { 0.0f, -60.0f });
+    update(dodge, dodgePrompt, showX, { 0.0f, 0.0f });
 }
 
 void GameTutorialUIActor::HideRing() const
@@ -124,6 +156,26 @@ void GameTutorialUIActor::UpdateRing(const DirectX::XMFLOAT3& p, const float del
     ringMesh->plusAlphaCBuffer->data.cpuColor = { ringColor.x, ringColor.y, ringColor.z, 1.0f };
     ringMesh->plusAlphaCBuffer->data.emissionPower = ringEmission * pulse;
     ringMesh->SetIsVisible(true);
+}
+
+// キーボードとコントローラー
+void GameTutorialUIActor::SwitchUIControllerAndKeyboard() const
+{
+    bool isController = InputSystem::IsGamepadConnected();
+    if (isController)
+    {
+        closeImage->SetTexture(closeControllerTex);
+        lockOnPrompt->SetTexture(lockOnControllerTex);
+        attackPrompt->SetTexture(attackControllerTex);
+        dodgePrompt->SetTexture(dodgeControllerTex);
+    }
+    else
+    {
+        closeImage->SetTexture(closeKeyboardTex);
+        lockOnPrompt->SetTexture(lockOnKeyboardTex);
+        attackPrompt->SetTexture(attackKeyboardTex);
+        dodgePrompt->SetTexture(dodgeKeyboardTex);
+    }
 }
 
 void GameTutorialUIActor::DrawImGuiDetails()

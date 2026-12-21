@@ -113,6 +113,8 @@ public:
 
     struct OperationGuideItemState
     {
+        std::shared_ptr<Sprite> keyboardTex;
+        std::shared_ptr<Sprite> controllerTex;
         std::shared_ptr<UIImageComponent> image;
         DirectX::XMFLOAT2 position{};
         DirectX::XMFLOAT2 baseScale{ 0.35f, 0.35f };
@@ -287,6 +289,7 @@ public:
     // 戦闘・攻撃判定
     // 無敵状態を考慮して成立した被弾だけを適用する。
     bool TryTakeDamage(int damage, const DirectX::XMFLOAT3& attackerPosition, DamagePolicy policy = DamagePolicy::Normal);
+    bool DebugForceDeath();
     bool StartKnockBack(const DirectX::XMFLOAT3& direction);
     // 生存中かつ破棄予定でなく、有効なStateを持ち、ノックバック・起き上がり・死亡中でないかを返す。
     bool IsBossAttackTargetAvailable() const;
@@ -363,10 +366,15 @@ private:
     void UpdateLockOnGuideUI();
     void HideAndResetLockOnGuideUI();
     void UpdateOperationGuideUI();
+    // 操作ガイドの表示をキーボードとコントローラーで分ける
+    void SwitchGuideUIKeyboardAndController() const;
+
     // 現在HPと遅延HPのゲージ表示を更新する。
     void UpdateHpBarUI();
     // HUD、イベント、HP、項目状態から操作ガイドの表示を反映する。
     void RefreshOperationGuideUIVisibility() const;
+    
+
 
     // 戦闘計算・回避方向の補助
     float GetRushDamageMultiplier() const;
@@ -454,6 +462,10 @@ private:
     // ロックオンガイドのUI画像
     std::shared_ptr<UIImageComponent> lockOnGuideArrowImageComponent;
     std::shared_ptr<UIImageComponent> lockOnGuideButtonImageComponent;
+    // ロックオンガイドのキーボード用のテクスチャ
+    std::shared_ptr<Sprite> lockOnGuideButtonKeyboardTex;
+    // ロックオンガイドのコントローラー用のテクスチャ
+    std::shared_ptr<Sprite> lockOnGuideButtonControllerTex;
 
     // ロックオンガイドの表示状態
     float lockOnGuideOffscreenElapsed = 0.0f;

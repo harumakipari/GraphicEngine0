@@ -125,7 +125,8 @@ void TitleScene::Start()
     quitGameButton->SetVisualColors(CoreColor(.8f, .8f, .8f, 1), CoreColor::White, CoreColor::White, CoreColor::White);
     quitGameButton->onClick = []()
         {
-            CoreAudio::PlayOneShot("./Data/Sound/SE/button_push.wav"); Framework::RequestExit();
+            CoreAudio::PlayOneShot("./Data/Sound/SE/button_push.wav");
+            Framework::RequestExit();
         };
     uiManager->Add(quitGameButton);
     uiManager->AddButton(quitGameButton);

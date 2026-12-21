@@ -75,8 +75,9 @@ void DarkStageCandelabraActor::SetModel(const std::shared_ptr<StageAsset>& stage
 
 void DarkStageCandelabraActor::Update(float deltaTime)
 {
+
     static float time = 0.0f;
-    time += deltaTime;
+    //time += deltaTime;
 
     for (int i = 0; i < flameComponents.size(); ++i)
     {
@@ -85,10 +86,12 @@ void DarkStageCandelabraActor::Update(float deltaTime)
         float id = (float)i;
 
         //  —h‚ç‚¬i‹[Ž—ƒmƒCƒYj
-        float flicker =
-            1.0f +
+        float flicker = 1.0f;
+#if 1
+        flicker = 1.0f +
             flameSettings.flickerAmp1 * sin(time * flameSettings.flickerSpeed1 + id) +
             flameSettings.flickerAmp2 * sin(time * flameSettings.flickerSpeed2 + id * 2.1f);
+#endif
         // –¾‚é‚³
         flame->plusAlphaCBuffer->data.emissionPower = flameSettings.baseEmission * flicker;
 
@@ -96,6 +99,7 @@ void DarkStageCandelabraActor::Update(float deltaTime)
         float scale = flameSettings.baseScale + flameSettings.scaleAmp * flicker;
         flame->SetRelativeScaleDirect({ scale, scale * flameSettings.heightMultiplier, scale });
 
+#if 1
         //  ˆÊ’u—h‚ç‚µ
         auto basePos = flameBasePositions[i];
         auto pos = basePos;
@@ -103,10 +107,10 @@ void DarkStageCandelabraActor::Update(float deltaTime)
         pos.z += flameSettings.posAmpZ * cos(time * 1.0f + id);
         pos.y += flameSettings.posAmpY * sin(time * 1.0f + id);
         flame->SetRelativeLocationDirect(pos);
-
+#endif
         float f = powf(flicker, 2.0f);
 
-        float g = flameSettings.colorBaseG + flameSettings.colorAmpG * f;
+        float g = flameSettings.colorBaseG + flameSettings.colorAmpG /** f*/;
 
         flame->plusAlphaCBuffer->data.cpuColor = {
             1.0f,

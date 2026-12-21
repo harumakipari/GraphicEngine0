@@ -38,7 +38,6 @@ bool SceneBase::Initialize(ID3D11Device* device, const UINT64 width, UINT height
     // シーンエフェクト
     {
         {
-            Logger::Log(U8("シーンエフェクトを作成しました！"));
             sceneEffectManager = std::make_unique<SceneEffectManager>();
             sceneEffectManager->AddEffect(std::make_unique<BloomEffect>());
             sceneEffectManager->AddEffect(std::make_unique<SSAOEffect>());
@@ -272,7 +271,6 @@ bool SceneBase::OnSizeChanged(ID3D11Device* device, const UINT64 width, UINT hei
     // シーンエフェクト
     {
         {
-            Logger::Log(U8("シーンエフェクトを作成しました！"));
             sceneEffectManager = std::make_unique<SceneEffectManager>();
             sceneEffectManager->AddEffect(std::make_unique<BloomEffect>());
             sceneEffectManager->AddEffect(std::make_unique<SSAOEffect>());

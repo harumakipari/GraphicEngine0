@@ -32,21 +32,15 @@ public:
         {
             delete[] buffer.pAudioData;
         }
-
-    public:
         /// 音声の総再生時間取得
         float GetDuration() const;
-
         /// 音声リソース取得
         static std::shared_ptr<CoreAudioBuffer> GetResource(const std::wstring& filePath);
-
     public:
         /// フォーマット情報
         WAVEFORMATEXTENSIBLE wfx = { 0 };
-
         /// XAudio2 再生用バッファ
         XAUDIO2_BUFFER buffer = { 0 };
-
     private:
         friend class Audio;
        // 参照済みリソースの弱参照キャッシュ。
@@ -73,14 +67,6 @@ public:
     static void SetMutedBySystem(bool enabled)
     {
         isMutedBySystem = enabled;
-        if (isMutedBySystem)
-        {
-            Logger::Log(U8("音声を無効化した"));
-        }
-        else
-        {
-            Logger::Log(U8("音声を有効化した"));
-        }
     }
 
     static bool GetMutedBySystem()
@@ -92,14 +78,6 @@ public:
     static void SetSystemPaused(bool enabled)
     {
         isSystemPaused = enabled;
-        if (isSystemPaused)
-        {
-            Logger::Log(U8("ポーズのため音声を無効化した"));
-        }
-        else
-        {
-            Logger::Log(U8("ポーズのため音声を有効化した"));
-        }
     }
 
     static bool GetSystemPaused()
@@ -107,11 +85,8 @@ public:
         return isSystemPaused;
     }
 
-public:
-
     static std::shared_ptr<CoreStandaloneAudioSource> PlayOneShot(const wchar_t* filePath, float volume = 1.0f);
     static std::shared_ptr<CoreStandaloneAudioSource> PlayOneShot(const std::string& filePath, float volume = 1.0f);
-
  
     static void Update(float deltaTime);
   

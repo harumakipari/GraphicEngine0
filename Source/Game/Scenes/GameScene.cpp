@@ -143,7 +143,6 @@ bool GameScene::Initialize(ID3D11Device* device, UINT64 width, UINT height, cons
 
 void GameScene::Start()
 {
-
     battleFlowState = BattleFlowState::Intro;
     battleStartTransformsSaved = false;
     tutorialBossEntryPending = false;
@@ -357,11 +356,13 @@ void GameScene::Update(float deltaTime)
         InputSystem::SetCursorVisible(enableLightGui);
 
     }
-    if (InputSystem::GetInputState("5", InputStateMask::Trigger))
+    if (battleFlowState == BattleFlowState::Playing &&
+        player &&
+        InputSystem::GetInputState("5", InputStateMask::Trigger))
     {
-        auto& shader = Scene::GetCurrentScene()->GetSceneSettings().sceneShaderConstants;
-        shader.enableDof = !shader.enableDof;
+        player->DebugForceDeath();
     }
+
     if (InputSystem::GetInputState("6", InputStateMask::Trigger))
     {
         enableSceneGui = !enableSceneGui;

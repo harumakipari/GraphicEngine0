@@ -232,12 +232,14 @@ void InputSystem::Initialize()
     inputKeys["Backspace"].emplace_back(std::make_unique<Keyboard>(VK_BACK));
     inputKeys["Backspace"].emplace_back(std::make_unique<Keyboard>(XINPUT_GAMEPAD_B));
     inputKeys["Enter"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_A));
+    inputKeys["Escape"].emplace_back(std::make_unique<Gamepad>(VK_ESCAPE));
     inputKeys["1"].emplace_back(std::make_unique<Keyboard>('1'));
 
-    inputKeys["LockOn"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_LEFT_SHOULDER));    // 左
-    inputKeys["LockOn"].emplace_back(std::make_unique<Gamepad>(0, GamePadKeyType::LeftTrigger));    // 左
+    inputKeys["LockOn"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_LEFT_SHOULDER));  
+    inputKeys["LockOn"].emplace_back(std::make_unique<Gamepad>(0, GamePadKeyType::LeftTrigger));   
+    inputKeys["LockOn"].emplace_back(std::make_unique<Keyboard>('Q'));     
 
-    inputKeys["Attack"].emplace_back(std::make_unique<Keyboard>('Z'));
+    inputKeys["Attack"].emplace_back(std::make_unique<Mouse>(VK_LBUTTON));  
     inputKeys["Attack"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_Y));     // Yボタン
 
     inputKeys["Dodge"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_RIGHT_SHOULDER));     // RB
@@ -247,8 +249,9 @@ void InputSystem::Initialize()
     inputKeys["Interact"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_A));
     inputKeys["Interact"].emplace_back(std::make_unique<Keyboard>(VK_RETURN));
 
-    inputKeys["Jump"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_X));     // Bボタン
-    inputKeys["Jump"].emplace_back(std::make_unique<Keyboard>('X'));     // 右
+    inputKeys["Jump"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_X));     
+    inputKeys["Jump"].emplace_back(std::make_unique<Keyboard>('X'));    
+    inputKeys["Jump"].emplace_back(std::make_unique<Keyboard>(VK_SPACE));    
 
     inputKeys["BookRight"].emplace_back(std::make_unique<Gamepad>(XINPUT_GAMEPAD_RIGHT_SHOULDER));     // 右
     inputKeys["BookRight"].emplace_back(std::make_unique<Gamepad>(0, GamePadKeyType::RightTrigger));

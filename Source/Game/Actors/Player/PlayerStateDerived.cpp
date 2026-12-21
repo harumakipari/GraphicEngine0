@@ -419,7 +419,6 @@ void PlayerDeathState::Enter()
 
 void PlayerDeathState::Execute(float deltaTime)
 {
-    (void)deltaTime;
     elapsedTime += Time::UnscaledDeltaTime();
     player->UpdateDeathEyeClose(elapsedTime);
     player->UpdateDeathVisualFade(elapsedTime);

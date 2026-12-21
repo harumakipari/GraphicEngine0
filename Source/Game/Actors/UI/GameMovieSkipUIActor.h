@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Actor.h"
+#include "Graphics/Sprite/Sprite.h"
 
 
 class UIImageComponent;
@@ -19,6 +20,8 @@ public:
     explicit GameMovieSkipUIActor(const std::string& actorName) : Actor(actorName) {}
 
     void Initialize(const Transform& transform) override;
+
+    void Update(float deltaTime) override;
 
     void DrawImGuiDetails()override;
 
@@ -42,4 +45,7 @@ private:
     DirectX::XMFLOAT2 movieSkipPromptRightBottomOffset{ 56.0f, 48.0f };
     float movieSkipPromptScale = 0.36f;
     std::shared_ptr<UIImageComponent> movieSkipPromptImage;
+
+    std::shared_ptr<Sprite> movieSkipKeyboardTex;
+    std::shared_ptr<Sprite> movieSkipControllerTex;
 };

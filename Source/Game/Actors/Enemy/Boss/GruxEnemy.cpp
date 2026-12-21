@@ -868,17 +868,6 @@ void GruxEnemy::StopBattleActions()
     ClearPositioningTarget(retreatTarget, retreatMovementRuntime);
     if (strafeDebugRuntime.active)
     {
-        const DirectX::XMFLOAT3 endPosition = GetPosition();
-        const float deltaX = endPosition.x - strafeDebugRuntime.startPosition.x;
-        const float deltaZ = endPosition.z - strafeDebugRuntime.startPosition.z;
-        const float horizontalDistance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
-        Logger::Log(Logger::LogCategory::Gameplay, std::format(
-            "[GruxStrafe] End initial={} direction={} start=({:.3f}, {:.3f}, {:.3f}) end=({:.3f}, {:.3f}, {:.3f}) configuredDuration={:.3f} elapsed={:.3f} configuredSpeed={:.3f} horizontalDistance={:.3f} playerDistance={:.3f} reason=interrupted",
-            strafeDebugRuntime.initialReposition, strafeDebugRuntime.leftStrafe ? "left" : "right",
-            strafeDebugRuntime.startPosition.x, strafeDebugRuntime.startPosition.y, strafeDebugRuntime.startPosition.z,
-            endPosition.x, endPosition.y, endPosition.z, strafeDebugRuntime.configuredDuration,
-            repositionMovementRuntime.elapsed, strafeDebugRuntime.configuredSpeed, horizontalDistance,
-            strafeDebugRuntime.startingPlayerDistance));
         strafeDebugRuntime = {};
     }
     ClearPositioningTarget(repositionTarget, repositionMovementRuntime);

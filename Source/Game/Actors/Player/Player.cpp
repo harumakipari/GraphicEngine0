@@ -162,267 +162,6 @@ void Player::Initialize(const Transform& transform)
     CreateUI();
 }
 
-void Player::InitializeSkeletalMeshAndAnimations(const std::string& parentName)
-{
-    // 描画用コンポーネントを追加
-    skeletalMeshComponent = this->AddComponent<SkeletalMeshComponent>(parentName);
-    skeletalMeshComponent->SetModel("./Data/Models/Characters/PlayerNoWeapon/player.gltf", false, true);
-    skeletalMeshComponent->plusAlphaCBuffer->data.objectType = ObjectType::Player;   // オブジェクトの種類を Player に設定
-    skeletalMeshComponent->plusAlphaCBuffer->data.cpuColor.w = 1.0f;
-    skeletalMeshComponent->plusAlphaCBuffer->data.emissionPower = playerAliveEmissionPower;   // 自己発光の強さを設定
-    // 服の色のための色相変更
-    skeletalMeshComponent->plusAlphaCBuffer->data.hueShift = -1.0f;
-    skeletalMeshComponent->plusAlphaCBuffer->data.saturation = 0.442f;
-    skeletalMeshComponent->plusAlphaCBuffer->data.brightness = 0.352f;
-    skeletalMeshComponent->plusAlphaCBuffer->data.contrast = 0.8f;
-    skeletalMeshComponent->overrideDeferredPipelineName = "GltfModelPlayerDeferredPS";
-    skeletalMeshComponent->SetIsCastShadow(false);
-    skeletalMeshComponent->SetIsShadowMap(true);
-    for (auto& material : skeletalMeshComponent->model->materials)
-    {
-        if (material.name == "M_Aurora_Hair_Blonde_FrozenHearth")
-        {// 髪の毛だったら
-            material.materialType = MaterialType::Hair;
-        }
-        else if (material.name == "M_Aurora_Fur_FrozenHearth")
-        {// Fur部分だったら
-            material.overridePipelineName = "characterFurAndHairSkeletalMesh";
-            material.materialType = MaterialType::Fur;
-        }
-        else if (material.name == "M_Aurora_Dress_Skirt_FrozenHearth" ||
-            material.name == "M_Aurora_Dress_FrozenHearth" ||
-            material.name == "M_Aurora_Body_Metals_FrozenHearth")
-        {// 服部分だったら、
-            material.materialType = MaterialType::Cloth;
-        }
-    }
-
-    // ルートノードを設定する
-    int rootNodeIndex = skeletalMeshComponent->FindIndexByName("root");
-    // アニメーションコントローラーを作成
-    auto controller = std::make_shared<AnimationController>(this, skeletalMeshComponent.get(), rootNodeIndex);
-
-    controller->SetEnableRootMotion(false);
-    controller->SetIgnoreRootMotion(true);
-    controller->AddAnimation("Idle", 0);
-    controller->AddAnimation("Jog_Fwd", 1);
-    controller->AddAnimation("Primary_Attack_Fast_A", 2);
-    controller->AddAnimation("Primary_Attack_Fast_B", 3);
-    controller->AddAnimation("Primary_Attack_Fast_C", 4);
-    controller->AddAnimation("Primary_Attack_Fast_D1_1", 5);
-    controller->AddAnimation("Ability_RMB_Bwd_0", 6);
-    controller->AddAnimation("Ability_RMB_Left_0", 7);
-    controller->AddAnimation("Ability_RMB_Right_0", 8);
-    controller->AddAnimation("Ability_RWB_Fwd_0", 9);
-    controller->AddAnimation("Hit_Combat_B", 10);
-    controller->AddAnimation("Hit_Combat_Death", 11);
-    controller->AddAnimation("Hit_Combat_F", 12);
-    controller->AddAnimation("Hit_Combat_L", 13);
-    controller->AddAnimation("Hit_Combat_R", 14);
-    controller->AddAnimation("Recall_0", 15);
-    controller->AddAnimation("Level_Start_Cut", 16);
-    controller->AddAnimation("Jog_Bwd", 17);
-    controller->AddAnimation("Jog_Left", 18);
-    controller->AddAnimation("Jog_Right", 19);
-    controller->AddAnimation("Rush_Attack_Fast_A", 20);
-    controller->AddAnimation("Rush_Attack_Fast_B", 21);
-    controller->AddAnimation("Rush_Attack_Fast_C", 22);
-    controller->AddAnimation("Rush_Attack_Fast_End", 23);
-    controller->AddAnimation("Rush_Attack_Fast_D", 24);
-    controller->AddAnimation("Walk_Fwd", 25);
-    controller->AddAnimation("Get_Up", 26);
-    controller->AddAnimation("Hit_Large_KnockBack", 27);
-    controller->AddAnimation("Emote_Win", 28);
-    controller->AddAnimation("Walk_Fwd_Stop_Fast", 29);
-    controller->AddAnimation("Result_Recall", 30);
-    controller->AddAnimation("Emote_Phase2", 31);
-    controller->AddAnimation("Standing", 32);
-    controller->SetRemoveRootTranslationFromPose("Hit_Large_KnockBack", true);
-
-    controller->AddLocomotionBlendAnimation("Jog_Fwd", 0.0f, 0.0f);
-    controller->AddLocomotionBlendAnimation("Jog_Right", 90.0f, 0.464f);
-    controller->AddLocomotionBlendAnimation("Jog_Bwd", 180.0f, 0.0f);
-    controller->AddLocomotionBlendAnimation("Jog_Left", -90.0f, 0.5f);
-
-    std::string name = GetName();
-    // アニメーションコントローラーのオーナーの名前を設定する
-    controller->SetOwnerName(name);
-    // 全てのNotifyAssetsをロードする
-    controller->LoadAllNotifyAssets(name);
-    // アニメーションコントローラーを character に追加
-    this->AddBodyAnimationController(controller);
-}
-
-void Player::CreateUI()
-{
-    // UIの生成
-    auto uiManager = GetOwnerScene()->GetUIManager();
-
-    // 低HPの時に表示するビネットテクスチャ
-    {
-        lowHpVignetteImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/hp_low.png", "LowHpVignette");
-        lowHpVignetteImageComponent->SetWorldPosition({ 960.0f, 540.0f });
-        lowHpVignetteImageComponent->SetSize({ 1920.0f, 1080.0f });
-        lowHpVignetteImageComponent->SetPivot({ 0.5f, 0.5f });
-        lowHpVignetteImageComponent->SetColor(CoreColor{ 1.0f, 0.12f, 0.08f, 0.0f });
-        lowHpVignetteImageComponent->SetVisible(false);
-        lowHpVignetteImageComponent->zOrder = 100;
-        uiManager->Add(lowHpVignetteImageComponent);
-    }
-
-    // ラッシュガイドUIの生成
-    {
-        rushGuideImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_x_a_b.png", "RushGuide");
-        rushGuideImageComponent->SetWorldPosition(rushGuidePosition);
-        rushGuideImageComponent->SetScale(rushGuideScale);
-        rushGuideImageComponent->SetSize(rushGuideSize);
-        rushGuideImageComponent->SetPivot({ 0.5f, 0.5f });
-        rushGuideImageComponent->SetVisible(false);
-        uiManager->Add(rushGuideImageComponent);
-
-        rushButtonImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_y.png", "RushY");
-        rushButtonImageComponent->SetWorldPosition(rushButtonPosition);
-        rushButtonImageComponent->SetScale({ rushButtonBaseScale.x * 0.8f,rushButtonBaseScale.y * 0.8f });
-        rushButtonImageComponent->SetSize(rushButtonSize);
-        rushButtonImageComponent->SetPivot({ 0.5f, 0.5f });
-        rushButtonImageComponent->SetVisible(false);
-        uiManager->Add(rushButtonImageComponent);
-
-        rushWordImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_word.png", "RushWord");
-        rushWordImageComponent->SetWorldPosition(rushWordPosition);
-        rushWordImageComponent->SetScale(rushWordScale);
-        rushWordImageComponent->SetSize(rushWordSize);
-        rushWordImageComponent->SetPivot({ 0.5f, 0.5f });
-        rushWordImageComponent->SetVisible(false);
-        uiManager->Add(rushWordImageComponent);
-    }
-
-    // 敵がカメラ外に行ったときに表示するロックオン補助UI
-    {
-        lockOnGuideArrowImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/LT_arrow.png", "LockOnGuideArrow");
-        lockOnGuideArrowImageComponent->SetSize(lockOnGuideArrowSize);
-        lockOnGuideArrowImageComponent->SetScale(lockOnGuideArrowBaseScale);
-        lockOnGuideArrowImageComponent->SetPivot({ 0.5f, 0.5f });
-        lockOnGuideArrowImageComponent->SetVisible(false);
-        lockOnGuideArrowImageComponent->zOrder = 20;
-        uiManager->Add(lockOnGuideArrowImageComponent);
-
-        lockOnGuideButtonImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/LT_button.png", "LockOnGuideButton");
-        lockOnGuideButtonImageComponent->SetSize(lockOnGuideButtonSize);
-        lockOnGuideButtonImageComponent->SetScale(lockOnGuideButtonBaseScale);
-        lockOnGuideButtonImageComponent->SetPivot({ 0.5f, 0.5f });
-        lockOnGuideButtonImageComponent->SetVisible(false);
-        lockOnGuideButtonImageComponent->zOrder = 21;
-        uiManager->Add(lockOnGuideButtonImageComponent);
-    }
-
-    // 操作説明UIを入れる
-    {
-        const auto uiManager = GetOwnerScene()->GetUIManager();
-        constexpr std::array<const char*, static_cast<size_t>(OperationGuideItem::Count)> texturePaths =
-        {
-            "./Data/Textures/UI/operate_L.png", "./Data/Textures/UI/operate_LT.png",
-            "./Data/Textures/UI/operate_Y.png", "./Data/Textures/UI/operate_X.png",
-            "./Data/Textures/UI/operate_R.png",
-        };
-        constexpr std::array<const char*, static_cast<size_t>(OperationGuideItem::Count)> names =
-        {
-            "OperationGuideL", "OperationGuideLT", "OperationGuideY", "OperationGuideX", "OperationGuideR",
-        };
-        constexpr std::array<DirectX::XMFLOAT2, static_cast<size_t>(OperationGuideItem::Count)> positions =
-        {
-            DirectX::XMFLOAT2{ 844.7f, 1015.0f }, DirectX::XMFLOAT2{ 926.6f, 1013.0f },
-            DirectX::XMFLOAT2{ 999.5f, 1011.0f }, DirectX::XMFLOAT2{ 1068.6f, 1010.0f },
-            DirectX::XMFLOAT2{ 1143.2f, 1013.0f },
-        };
-        constexpr std::array<DirectX::XMFLOAT2, static_cast<size_t>(OperationGuideItem::Count)> sizes =
-        {
-            DirectX::XMFLOAT2{ 178.0f, 258.0f }, DirectX::XMFLOAT2{ 345.0f, 270.0f },
-            DirectX::XMFLOAT2{ 184.0f, 279.0f }, DirectX::XMFLOAT2{ 182.0f, 271.0f },
-            DirectX::XMFLOAT2{ 233.0f, 249.0f },
-        };
-        for (size_t index = 0; index < operationGuideItems.size(); ++index)
-        {
-            auto& item = operationGuideItems[index];
-            item.position = positions[index];
-            item.baseScale = { 0.35f, 0.35f };
-            item.visible = index == static_cast<size_t>(OperationGuideItem::L) || index == static_cast<size_t>(OperationGuideItem::R);
-            item.learned = false;
-            item.animationTimer = 0.0f;
-            item.image = std::make_shared<UIImageComponent>(texturePaths[index], names[index]);
-            item.image->SetWorldPosition(item.position);
-            item.image->SetSize(sizes[index]);
-            item.image->SetScale(item.baseScale);
-            item.image->SetPivot({ 0.5f, 0.5f });
-            item.image->SetVisible(false);
-            uiManager->Add(item.image);
-        }
-        RefreshOperationGuideUIVisibility();
-    }
-
-    // Hpバー後ろ
-    const DirectX::XMFLOAT2 hpBarPosition = { 110.0f, 88.0f };
-    const DirectX::XMFLOAT2 hpIconPosition = { 50.0f, 75.0f };
-    const DirectX::XMFLOAT2 hpBarPivot = { 0.0f, 0.5f };
-    const DirectX::XMFLOAT2 hpBarScale = { 0.37f, 0.37f };
-
-    auto hpBackgroundUiComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/HpBar/player_hp_background.png", "PlayerHpBackground");
-    hpBackgroundUiComponent->SetWorldPosition(hpBarPosition);
-    hpBackgroundUiComponent->SetSize({ 891.0f, 26.0f });
-    hpBackgroundUiComponent->SetPivot(hpBarPivot);
-    hpBackgroundUiComponent->SetScale(hpBarScale);
-    hpBackgroundUiComponent->SetColor(CoreColor::White);
-    hpBackgroundUiComponent->zOrder = 10;
-    uiManager->Add(hpBackgroundUiComponent);
-
-    hpDelayedFillUiComponent = std::make_shared<UIGaugeFillComponent>("./Data/Textures/UI/HpBar/player_hp_fill.png", "PlayerHpDelayedFill");
-    hpDelayedFillUiComponent->SetWorldPosition(hpBarPosition);
-    hpDelayedFillUiComponent->SetSize({ 889.0f, 22.0f });
-    hpDelayedFillUiComponent->SetPivot(hpBarPivot);
-    hpDelayedFillUiComponent->SetScale(hpBarScale);
-    hpDelayedFillUiComponent->SetColor(playerHpDelayedColor);
-    hpDelayedFillUiComponent->zOrder = 11;
-    hpDelayedFillUiComponent->SetValue(delayedHp, static_cast<float>(maxHp));
-    uiManager->Add(hpDelayedFillUiComponent);
-
-    hpCurrentFillUiComponent = std::make_shared<UIGaugeFillComponent>("./Data/Textures/UI/HpBar/player_hp_fill.png", "PlayerHpCurrentFill");
-    hpCurrentFillUiComponent->SetWorldPosition(hpBarPosition);
-    hpCurrentFillUiComponent->SetSize({ 889.0f, 22.0f });
-    hpCurrentFillUiComponent->SetPivot(hpBarPivot);
-    hpCurrentFillUiComponent->SetScale(hpBarScale);
-    hpCurrentFillUiComponent->SetColor(playerHpCurrentColor);
-    hpCurrentFillUiComponent->zOrder = 12;
-    hpCurrentFillUiComponent->SetValue(static_cast<float>(hp), static_cast<float>(maxHp));
-    uiManager->Add(hpCurrentFillUiComponent);
-
-    auto hpFrameUiComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/HpBar/player_hp_frame.png", "PlayerHpFrame");
-    hpFrameUiComponent->SetWorldPosition(hpBarPosition);
-    hpFrameUiComponent->SetSize({ 897.0f, 32.0f });
-    hpFrameUiComponent->SetPivot(hpBarPivot);
-    hpFrameUiComponent->SetScale(hpBarScale);
-    hpFrameUiComponent->SetColor(CoreColor::White);
-    hpFrameUiComponent->zOrder = 15;
-    uiManager->Add(hpFrameUiComponent);
-
-    auto hpIconUiComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/HpBar/player_hp_icon.png", "PlayerHpIcon");
-    hpIconUiComponent->SetWorldPosition(hpIconPosition);
-    hpIconUiComponent->SetSize({ 54.0f, 55.0f });
-    hpIconUiComponent->SetPivot({ 0.0f, 0.5f });
-    hpIconUiComponent->SetScale({ 1.4f, 1.4f });
-    hpIconUiComponent->SetColor(CoreColor::White);
-    hpIconUiComponent->zOrder = 16;
-    uiManager->Add(hpIconUiComponent);
-
-    hpBarUiComponents =
-    {
-        hpBackgroundUiComponent,
-        hpDelayedFillUiComponent,
-        hpCurrentFillUiComponent,
-        hpFrameUiComponent,
-        hpIconUiComponent,
-    };
-}
-
 void Player::Update(float deltaTime)
 {
     using namespace DirectX;
@@ -432,6 +171,9 @@ void Player::Update(float deltaTime)
 
     // 瀕死状態のUIの更新
     UpdateLowHpEffects();
+
+    // コントローラーとキーボードのUI切り替え
+    SwitchGuideUIKeyboardAndController();
 
     // Pause中は入力を解除し、以降の更新を停止する。
     if (const auto scene = GetOwnerScene(); scene && scene->IsPaused())
@@ -975,8 +717,7 @@ void Player::OnAnimationEditorPreviewEvent(const AnimationNotifyEvent& event)
 
 void Player::DrawAnimationEditorPreviewState(const AnimationNotifyState& state)
 {
-    if (state.type != AnimationNotifyState::Type::HitBox ||
-        !swordRootComponent || !swordMiddleComponent || !swordTipComponent)
+    if (state.type != AnimationNotifyState::Type::HitBox || !swordRootComponent || !swordMiddleComponent || !swordTipComponent)
     {
         return;
     }
@@ -1033,89 +774,10 @@ void Player::UpdateLocomotionAnimation()
     }
 }
 
-
 void Player::RestartLocomotionAnimation()
 {
     locomotionMode = LocomotionMode::None;
     UpdateLocomotionAnimation();
-}
-
-// TPSモードの移動時の更新処理
-void Player::UpdateTPSLocomotion()
-{
-    float speed = characterMovementComponent->GetInputMagnitude();
-
-    switch (locomotionMode)
-    {
-    case LocomotionMode::None:
-        if (speed >= 0.6f)
-            SetLocomotionMode(LocomotionMode::TPSRun);
-        else
-            SetLocomotionMode(LocomotionMode::TPSWalk);
-        break;
-    case LocomotionMode::Idle:
-        if (speed > 0.0f)
-            SetLocomotionMode(LocomotionMode::TPSWalk);
-        break;
-    case LocomotionMode::TPSWalk:
-        if (speed <= 0.0f)
-            SetLocomotionMode(LocomotionMode::Idle);
-        else if (speed >= 0.6f)
-            SetLocomotionMode(LocomotionMode::TPSRun);
-        break;
-
-    case LocomotionMode::TPSRun:
-        if (speed < 0.55f)
-            SetLocomotionMode(LocomotionMode::TPSWalk);
-        break;
-    case LocomotionMode::LockOnBlendRun:
-        if (speed >= 0.6f)
-        {
-            SetLocomotionMode(LocomotionMode::TPSRun);
-        }
-        else if (speed > 0.0f)
-        {
-            SetLocomotionMode(LocomotionMode::TPSWalk);
-        }
-        else
-        {
-            SetLocomotionMode(LocomotionMode::Idle);
-        }
-        break;
-    }
-
-}
-void Player::UpdateLockOnLocomotion()
-{
-    float speed = characterMovementComponent->GetInputMagnitude();
-
-    switch (locomotionMode)
-    {
-    case LocomotionMode::None:
-        if (speed > 0.f)
-            SetLocomotionMode(LocomotionMode::LockOnBlendRun);
-        break;
-    case LocomotionMode::Idle:
-        if (speed > 0.0f)
-            SetLocomotionMode(LocomotionMode::LockOnBlendRun);
-        break;
-    case LocomotionMode::LockOnBlendRun:
-        if (speed <= 0.0f)
-            SetLocomotionMode(LocomotionMode::Idle);
-        break;
-    case LocomotionMode::TPSWalk:
-    case LocomotionMode::TPSRun:
-        if (speed >= 0.6f)
-        {
-            SetLocomotionMode(LocomotionMode::LockOnBlendRun);
-        }
-        else
-        {
-            SetLocomotionMode(LocomotionMode::Idle);
-        }
-        break;
-    }
-
 }
 
 // イベントシーン開始時に呼ぶ処理
@@ -1130,6 +792,7 @@ void Player::StartEvent()
     //　イベント中はplayerの透過処理をなくす
     this->cameraOcclusionTransparencySuppressed = true;
 }
+
 
 // イベントシーン終了時に呼ぶ処理
 void Player::EndEvent()
@@ -1155,8 +818,7 @@ void Player::SetLowHpPresentationCinematicSuppressed(const bool suppressed)
         ResetLowHpEffects();
 }
 
-bool Player::BeginPrisonOpeningSitting(
-    const DirectX::XMFLOAT3& position, const float yawDegrees)
+bool Player::BeginPrisonOpeningSitting(const DirectX::XMFLOAT3& position, const float yawDegrees)
 {
     const auto controller = GetBodyAnimationController();
     if (!controller)
@@ -1334,18 +996,22 @@ void Player::SetGameplayHudVisible(const bool visible)
     gameplayHudFadeEntries.clear();
     SetHpBarVisible(visible);
     SetOperationGuideHudVisible(visible);
-    if (rushGuideImageComponent) rushGuideImageComponent->SetVisible(visible);
-    if (rushButtonImageComponent) rushButtonImageComponent->SetVisible(visible);
-    if (rushWordImageComponent) rushWordImageComponent->SetVisible(visible);
+    if (rushGuideImageComponent)
+        rushGuideImageComponent->SetVisible(visible);
+    if (rushButtonImageComponent)
+        rushButtonImageComponent->SetVisible(visible);
+    if (rushWordImageComponent)
+        rushWordImageComponent->SetVisible(visible);
     if (visible)
+    {
         UpdateRushPromptUI();
+    }
     else
     {
         HideAndResetLockOnGuideUI();
         if (lowHpVignetteImageComponent) lowHpVignetteImageComponent->SetVisible(false);
     }
 }
-
 
 void Player::SetOperationGuideHudVisible(const bool visible)
 {
@@ -1382,6 +1048,7 @@ bool Player::IsOperationGuideItemVisible(const OperationGuideItem item) const
         return false;
     return operationGuideItems[index].visible;
 }
+
 
 bool Player::IsOperationGuideItemLearned(const OperationGuideItem item) const
 {
@@ -1516,6 +1183,7 @@ void Player::ForceDirectionImmediate(const DirectX::XMFLOAT3& direction) const
     if (rotationComponent)
         rotationComponent->ForceDirectionImmediate(direction);
 }
+
 void Player::BeginDeathEyeClose()
 {
     ResetEyeCloseOverride();
@@ -1562,7 +1230,6 @@ void Player::UpdateDeathVisualFade(const float deathElapsedTime)
         skeletalMeshComponent->plusAlphaCBuffer->data.deathDeadEmissiveColor = deathDeadEmissiveColor;
     }
 }
-
 bool Player::BeginFinalHitWait()
 {
     finalHitWaiting = true;
@@ -1706,7 +1373,6 @@ void Player::ClearTransientBattleActions()
     velocity = { 0.0f, 0.0f, 0.0f };
 }
 
-
 void Player::CancelGameplayActionsForCinematic()
 {
     // フェーズ遷移前に戦闘表示とRushガイドを解除する。
@@ -1763,39 +1429,17 @@ void Player::EnterWinState()
     if (stateMachine)
         stateMachine->ChangeState("Win");
 }
+
 bool Player::IsInWinState() const
 {
     return stateMachine && std::string(stateMachine->GetStateName()) == "Win";
 }
+
+
 // 軌跡を描画する処理
 void Player::RenderTrail(ID3D11DeviceContext* immediateContext)
 {
     trail.Render(immediateContext);
-}
-
-void Player::CapturePlayerPoseGhost()
-{
-    ResetPlayerPoseGhost();
-    playerPoseGhostSpawnSequenceActive = true;
-
-    if (CapturePlayerPoseGhost(nextPlayerPoseGhostIndex))
-        ++nextPlayerPoseGhostIndex;
-    else
-        playerPoseGhostSpawnSequenceActive = false;
-}
-
-void Player::ResetPlayerPoseGhost()
-{
-    for (auto& ghost : playerPoseGhosts)
-    {
-        ghost.nodes.clear();
-        ghost.alpha = 0.0f;
-        ghost.elapsedTime = 0.0f;
-        ghost.isVisible = false;
-    }
-    playerPoseGhostSpawnTimer = 0.0f;
-    nextPlayerPoseGhostIndex = 0;
-    playerPoseGhostSpawnSequenceActive = false;
 }
 
 void Player::CaptureDodgeWorldDirectionSnapshot()
@@ -1832,42 +1476,6 @@ void Player::CaptureDodgeWorldDirectionSnapshot()
     dodgeWorldDirectionSnapshot = dodgeWorldDirectionSnapshotValid ? DirectX::XMFLOAT3{ direction.x / length, 0.0f, direction.z / length } : DirectX::XMFLOAT3{};
 }
 
-// モード変更用関数
-void Player::SetLocomotionMode(LocomotionMode mode)
-{
-    if (locomotionMode == mode)
-    {
-        return;
-    }
-
-    locomotionMode = mode;
-
-    auto controller = GetBodyAnimationController();
-
-    switch (mode)
-    {
-    case LocomotionMode::TPSWalk:
-        controller->SetUseBlendSpace(false);
-        characterMovementComponent->ResetFixedSpeed();
-        PlayBodyAnimation("Walk_Fwd", true, true, 0.2f, true);
-        break;
-    case LocomotionMode::TPSRun:
-        controller->SetUseBlendSpace(false);
-        characterMovementComponent->ResetFixedSpeed();
-        PlayBodyAnimation("Jog_Fwd", true, true, 0.2f, true);
-        break;
-    case LocomotionMode::LockOnBlendRun:
-        characterMovementComponent->ResetFixedSpeed();
-        controller->SetUseBlendSpace(true);
-        break;
-    case LocomotionMode::Idle:
-        controller->SetUseBlendSpace(false);
-        GetStateMachine()->ChangeState("Idle");
-        break;
-    }
-
-}
-
 // 保存済み要求を現在のステートから実行する
 bool Player::TryExecuteActionRequest()
 {
@@ -1899,7 +1507,6 @@ bool Player::TryExecuteActionRequest()
     ConsumeActionRequest(requestedType);
     return true;
 }
-
 // 入力を消費する処理
 void Player::ConsumeActionRequest(ActionType expectedType)
 {
@@ -1915,7 +1522,6 @@ void Player::ConsumeActionRequest(ActionType expectedType)
     }
     bufferCommand = {};
 }
-
 //当たった時の処理
 bool Player::TryTakeDamage(int damage, const DirectX::XMFLOAT3& attackerPosition, const DamagePolicy policy)
 {
@@ -1998,16 +1604,43 @@ bool Player::TryTakeDamage(int damage, const DirectX::XMFLOAT3& attackerPosition
                 const float forwardDot = toAttacker.x * forward.x + toAttacker.z * forward.z;
                 const float rightDot = toAttacker.x * right.x + toAttacker.z * right.z;
                 if (std::abs(forwardDot) >= std::abs(rightDot))
-                    hitReactionDirection = forwardDot >= 0.0f
-                    ? HitReactionDirection::Front : HitReactionDirection::Back;
+                    hitReactionDirection = forwardDot >= 0.0f ? HitReactionDirection::Front : HitReactionDirection::Back;
                 else
-                    hitReactionDirection = rightDot >= 0.0f
-                    ? HitReactionDirection::Left : HitReactionDirection::Right;
+                    hitReactionDirection = rightDot >= 0.0f ? HitReactionDirection::Left : HitReactionDirection::Right;
             }
         }
     }
     const char* targetState = hp > 0 ? "Damage" : "DeathPending";
     stateMachine->ChangeState(targetState);
+    return true;
+}
+
+bool Player::DebugForceDeath()
+{
+    if (!stateMachine || hp <= 0)
+    {
+        return false;
+    }
+
+    const std::string currentState = stateMachine->GetStateName();
+    if (currentState == "DeathPending" || currentState == "Death")
+    {
+        return false;
+    }
+
+    const int hpBeforeDamage = hp;
+    hpRecoveryUiActive = false;
+    hp = 0;
+    delayedHp = static_cast<float>(hpBeforeDamage);
+    delayedHpDelayTimer = delayedHpDelayDuration;
+    StartDamageFlash();
+    RefreshOperationGuideUIVisibility();
+    CoreAudio::PlayOneShot("./Data/Sound/SE/player_damage_voice.wav", 0.4f);
+    CoreAudio::PlayOneShot("./Data/Sound/SE/player_damage.wav", 0.5f);
+    InputSystem::SetVibration(0.8f, 0.15f);
+    SetRushInputAcceptance(false);
+    ClearActionRequest();
+    stateMachine->ChangeState("DeathPending");
     return true;
 }
 
@@ -2051,6 +1684,7 @@ bool Player::IsBossAttackTargetAvailable() const
     return !dynamic_cast<const PlayerDeathPendingState*>(currentState) &&
         !dynamic_cast<const PlayerDeathState*>(currentState);
 }
+
 void Player::ClearActionRequest()
 {
     bufferCommand = {};
@@ -2119,12 +1753,6 @@ void Player::LatchFinalHitVisualPoseAfterAnimationUpdate()
     }
 }
 
-bool Player::CanShowInitialRushGuide() const
-{
-    return stateMachine && std::string(stateMachine->GetStateName()) == "Dodge" && justDodgeSuccess && !rushTarget.expired();
-}
-
-
 bool Player::IsRushOpportunityActive() const
 {
     if (!stateMachine || rushTarget.expired())
@@ -2167,58 +1795,6 @@ void Player::SetRushInputAcceptance(bool accepting)
         if (rushWordImageComponent) rushWordImageComponent->SetVisible(false);
     }
 }
-
-// ジャスト回避のタイムスケールを更新する。
-void Player::UpdateJustDodgeTimeScales()
-{
-    // Player/BossのSlowは独立させ、どちらも実時間で更新する。
-    if (playerSlowPhase == JustDodgeSlowPhase::Hold)
-    {
-        playerSlowHoldTimer -= Time::UnscaledDeltaTime();
-        if (playerSlowHoldTimer <= 0.0f)
-        {
-            BeginPlayerSlowReturn();
-        }
-    }
-    else if (playerSlowPhase == JustDodgeSlowPhase::Return)
-    {
-        playerSlowReturnElapsed += Time::UnscaledDeltaTime();
-        const float t = justDodgeSlowReturnDuration > FLT_EPSILON ? std::clamp(playerSlowReturnElapsed / justDodgeSlowReturnDuration, 0.0f, 1.0f) : 1.0f;
-        const float smoothT = MathHelper::SmoothStep01(t);
-        SetTimeScale(std::lerp(playerSlowReturnStartScale, 1.0f, smoothT));
-        if (t >= 1.0f)
-        {
-            ForceResetPlayerSlow();
-        }
-    }
-    if (bossSlowPhase == JustDodgeSlowPhase::Hold)
-    {
-        bossSlowHoldTimer -= Time::UnscaledDeltaTime();
-        if (bossSlowHoldTimer <= 0.0f)
-        {
-            BeginBossSlowReturn();
-        }
-    }
-    else if (bossSlowPhase == JustDodgeSlowPhase::Return)
-    {
-        if (auto target = rushTarget.lock())
-        {
-            bossSlowReturnElapsed += Time::UnscaledDeltaTime();
-            const float duration = activeBossSlowReturnDuration;
-            const float t = duration > FLT_EPSILON
-                ? std::clamp(bossSlowReturnElapsed / duration, 0.0f, 1.0f) : 1.0f;
-            const float smoothT = t * t * (3.0f - 2.0f * t);
-            target->SetTimeScale(std::lerp(bossSlowReturnStartScale, 1.0f, smoothT));
-            if (t >= 1.0f) ForceResetBossSlow();
-        }
-        else
-        {
-            bossSlowPhase = JustDodgeSlowPhase::Inactive;
-        }
-    }
-}
-
-
 void Player::BeginPlayerSlowReturn()
 {
     if (playerSlowPhase == JustDodgeSlowPhase::Inactive || playerSlowPhase == JustDodgeSlowPhase::Return)
@@ -2300,6 +1876,7 @@ void Player::SetRushWeaponVisual(const bool enabled)
     activeGhostBaseColor = enabled ? rushSwordColor : swordGhostColor;
 }
 
+
 bool Player::CanJustDodgeAgainst(const DirectX::XMFLOAT3& attackerPosition)
 {
     DirectX::XMFLOAT3 toAttacker =
@@ -2376,10 +1953,192 @@ void Player::UpdateAttackTargetRotation(float deltaTime)
     SetEulerRotation(rotation);
 }
 
+
 void Player::ClearAttackTarget()
 {
     attackRotationTracking = false;
     attackTarget.reset();
+}
+
+// モード変更用関数
+void Player::SetLocomotionMode(LocomotionMode mode)
+{
+    if (locomotionMode == mode)
+    {
+        return;
+    }
+
+    locomotionMode = mode;
+
+    auto controller = GetBodyAnimationController();
+
+    switch (mode)
+    {
+    case LocomotionMode::TPSWalk:
+        controller->SetUseBlendSpace(false);
+        characterMovementComponent->ResetFixedSpeed();
+        PlayBodyAnimation("Walk_Fwd", true, true, 0.2f, true);
+        break;
+    case LocomotionMode::TPSRun:
+        controller->SetUseBlendSpace(false);
+        characterMovementComponent->ResetFixedSpeed();
+        PlayBodyAnimation("Jog_Fwd", true, true, 0.2f, true);
+        break;
+    case LocomotionMode::LockOnBlendRun:
+        characterMovementComponent->ResetFixedSpeed();
+        controller->SetUseBlendSpace(true);
+        break;
+    case LocomotionMode::Idle:
+        controller->SetUseBlendSpace(false);
+        GetStateMachine()->ChangeState("Idle");
+        break;
+    }
+
+}
+
+// ジャスト回避のタイムスケールを更新する。
+void Player::UpdateJustDodgeTimeScales()
+{
+    // Player/BossのSlowは独立させ、どちらも実時間で更新する。
+    if (playerSlowPhase == JustDodgeSlowPhase::Hold)
+    {
+        playerSlowHoldTimer -= Time::UnscaledDeltaTime();
+        if (playerSlowHoldTimer <= 0.0f)
+        {
+            BeginPlayerSlowReturn();
+        }
+    }
+    else if (playerSlowPhase == JustDodgeSlowPhase::Return)
+    {
+        playerSlowReturnElapsed += Time::UnscaledDeltaTime();
+        const float t = justDodgeSlowReturnDuration > FLT_EPSILON ? std::clamp(playerSlowReturnElapsed / justDodgeSlowReturnDuration, 0.0f, 1.0f) : 1.0f;
+        const float smoothT = MathHelper::SmoothStep01(t);
+        SetTimeScale(std::lerp(playerSlowReturnStartScale, 1.0f, smoothT));
+        if (t >= 1.0f)
+        {
+            ForceResetPlayerSlow();
+        }
+    }
+    if (bossSlowPhase == JustDodgeSlowPhase::Hold)
+    {
+        bossSlowHoldTimer -= Time::UnscaledDeltaTime();
+        if (bossSlowHoldTimer <= 0.0f)
+        {
+            BeginBossSlowReturn();
+        }
+    }
+    else if (bossSlowPhase == JustDodgeSlowPhase::Return)
+    {
+        if (auto target = rushTarget.lock())
+        {
+            bossSlowReturnElapsed += Time::UnscaledDeltaTime();
+            const float duration = activeBossSlowReturnDuration;
+            const float t = duration > FLT_EPSILON
+                ? std::clamp(bossSlowReturnElapsed / duration, 0.0f, 1.0f) : 1.0f;
+            const float smoothT = t * t * (3.0f - 2.0f * t);
+            target->SetTimeScale(std::lerp(bossSlowReturnStartScale, 1.0f, smoothT));
+            if (t >= 1.0f) ForceResetBossSlow();
+        }
+        else
+        {
+            bossSlowPhase = JustDodgeSlowPhase::Inactive;
+        }
+    }
+}
+
+void Player::CapturePlayerPoseGhost()
+{
+    ResetPlayerPoseGhost();
+    playerPoseGhostSpawnSequenceActive = true;
+
+    if (CapturePlayerPoseGhost(nextPlayerPoseGhostIndex))
+        ++nextPlayerPoseGhostIndex;
+    else
+        playerPoseGhostSpawnSequenceActive = false;
+}
+
+// TPSモードの移動時の更新処理
+void Player::UpdateTPSLocomotion()
+{
+    float speed = characterMovementComponent->GetInputMagnitude();
+
+    switch (locomotionMode)
+    {
+    case LocomotionMode::None:
+        if (speed >= 0.6f)
+            SetLocomotionMode(LocomotionMode::TPSRun);
+        else
+            SetLocomotionMode(LocomotionMode::TPSWalk);
+        break;
+    case LocomotionMode::Idle:
+        if (speed > 0.0f)
+            SetLocomotionMode(LocomotionMode::TPSWalk);
+        break;
+    case LocomotionMode::TPSWalk:
+        if (speed <= 0.0f)
+            SetLocomotionMode(LocomotionMode::Idle);
+        else if (speed >= 0.6f)
+            SetLocomotionMode(LocomotionMode::TPSRun);
+        break;
+
+    case LocomotionMode::TPSRun:
+        if (speed < 0.55f)
+            SetLocomotionMode(LocomotionMode::TPSWalk);
+        break;
+    case LocomotionMode::LockOnBlendRun:
+        if (speed >= 0.6f)
+        {
+            SetLocomotionMode(LocomotionMode::TPSRun);
+        }
+        else if (speed > 0.0f)
+        {
+            SetLocomotionMode(LocomotionMode::TPSWalk);
+        }
+        else
+        {
+            SetLocomotionMode(LocomotionMode::Idle);
+        }
+        break;
+    }
+
+}
+
+void Player::UpdateLockOnLocomotion()
+{
+    float speed = characterMovementComponent->GetInputMagnitude();
+
+    switch (locomotionMode)
+    {
+    case LocomotionMode::None:
+        if (speed > 0.f)
+            SetLocomotionMode(LocomotionMode::LockOnBlendRun);
+        break;
+    case LocomotionMode::Idle:
+        if (speed > 0.0f)
+            SetLocomotionMode(LocomotionMode::LockOnBlendRun);
+        break;
+    case LocomotionMode::LockOnBlendRun:
+        if (speed <= 0.0f)
+            SetLocomotionMode(LocomotionMode::Idle);
+        break;
+    case LocomotionMode::TPSWalk:
+    case LocomotionMode::TPSRun:
+        if (speed >= 0.6f)
+        {
+            SetLocomotionMode(LocomotionMode::LockOnBlendRun);
+        }
+        else
+        {
+            SetLocomotionMode(LocomotionMode::Idle);
+        }
+        break;
+    }
+
+}
+
+bool Player::CanShowInitialRushGuide() const
+{
+    return stateMachine && std::string(stateMachine->GetStateName()) == "Dodge" && justDodgeSuccess && !rushTarget.expired();
 }
 
 bool Player::RebuildEyeClosePoseOverride()
@@ -2416,6 +2175,20 @@ void Player::ResetEyeCloseOverride()
     eyeCloseOverrideOwner = EyeCloseOverrideOwner::None;
     deathEyeCloseActive = false;
     deathVisualFadeStarted = false;
+}
+
+void Player::ResetPlayerPoseGhost()
+{
+    for (auto& ghost : playerPoseGhosts)
+    {
+        ghost.nodes.clear();
+        ghost.alpha = 0.0f;
+        ghost.elapsedTime = 0.0f;
+        ghost.isVisible = false;
+    }
+    playerPoseGhostSpawnTimer = 0.0f;
+    nextPlayerPoseGhostIndex = 0;
+    playerPoseGhostSpawnSequenceActive = false;
 }
 
 void Player::HandleAnimationPlaySE(const AnimationNotifyEvent& event) const
@@ -2634,7 +2407,6 @@ void Player::CaptureActionRequest(float deltaTime)
     }
 }
 
-
 void Player::StoreActionRequest(ActionType type, float remainTime)
 {
     bufferCommand.type = type;
@@ -2661,6 +2433,7 @@ void Player::BeginKnockBackMovement()
     DirectX::XMFLOAT3 rotation = MathHelper::Multiply(knockBackDirection, -1.0f);
     rotationComponent->SetDirection(rotation);
 }
+
 
 void Player::UpdateKnockBackMovement(float deltaTime)
 {
@@ -2835,7 +2608,6 @@ void Player::UpdateMovementWithMotionWarp(float deltaTime)
     characterMovementComponent->TickDeferredMovement(deltaTime);
 }
 
-
 // 剣の残像を生成し、透明度と描画パラメータを更新する。
 void Player::UpdateSwordGhosts(const float deltaTime)
 {
@@ -2931,6 +2703,7 @@ void Player::UpdateSwordVisuals(const float deltaTime, const DirectX::XMFLOAT3* 
         trail.trailPoints.push_back({ *swordTipPos, *swordRootPos, trailRemainTime });
 }
 
+
 // 特殊演出ではアニメーション時刻から剣の表示状態を再評価する。
 void Player::UpdateWeaponVisualPresentation(const float deltaTime, const bool updateTrail)
 {
@@ -2966,10 +2739,293 @@ void Player::UpdateWeaponVisualPresentation(const float deltaTime, const bool up
     UpdateSwordVisuals(deltaTime, &swordRootPos, &swordTipPos, updateTrail);
 }
 
+void Player::InitializeSkeletalMeshAndAnimations(const std::string& parentName)
+{
+    // 描画用コンポーネントを追加
+    skeletalMeshComponent = this->AddComponent<SkeletalMeshComponent>(parentName);
+    skeletalMeshComponent->SetModel("./Data/Models/Characters/PlayerNoWeapon/player.gltf", false, true);
+    skeletalMeshComponent->plusAlphaCBuffer->data.objectType = ObjectType::Player;   // オブジェクトの種類を Player に設定
+    skeletalMeshComponent->plusAlphaCBuffer->data.cpuColor.w = 1.0f;
+    skeletalMeshComponent->plusAlphaCBuffer->data.emissionPower = playerAliveEmissionPower;   // 自己発光の強さを設定
+    // 服の色のための色相変更
+    skeletalMeshComponent->plusAlphaCBuffer->data.hueShift = -1.0f;
+    skeletalMeshComponent->plusAlphaCBuffer->data.saturation = 0.442f;
+    skeletalMeshComponent->plusAlphaCBuffer->data.brightness = 0.352f;
+    skeletalMeshComponent->plusAlphaCBuffer->data.contrast = 0.8f;
+    skeletalMeshComponent->overrideDeferredPipelineName = "GltfModelPlayerDeferredPS";
+    skeletalMeshComponent->SetIsCastShadow(false);
+    skeletalMeshComponent->SetIsShadowMap(true);
+    for (auto& material : skeletalMeshComponent->model->materials)
+    {
+        if (material.name == "M_Aurora_Hair_Blonde_FrozenHearth")
+        {// 髪の毛だったら
+            material.materialType = MaterialType::Hair;
+        }
+        else if (material.name == "M_Aurora_Fur_FrozenHearth")
+        {// Fur部分だったら
+            material.overridePipelineName = "characterFurAndHairSkeletalMesh";
+            material.materialType = MaterialType::Fur;
+        }
+        else if (material.name == "M_Aurora_Dress_Skirt_FrozenHearth" ||
+            material.name == "M_Aurora_Dress_FrozenHearth" ||
+            material.name == "M_Aurora_Body_Metals_FrozenHearth")
+        {// 服部分だったら、
+            material.materialType = MaterialType::Cloth;
+        }
+    }
+
+    // ルートノードを設定する
+    int rootNodeIndex = skeletalMeshComponent->FindIndexByName("root");
+    // アニメーションコントローラーを作成
+    auto controller = std::make_shared<AnimationController>(this, skeletalMeshComponent.get(), rootNodeIndex);
+
+    controller->SetEnableRootMotion(false);
+    controller->SetIgnoreRootMotion(true);
+    controller->AddAnimation("Idle", 0);
+    controller->AddAnimation("Jog_Fwd", 1);
+    controller->AddAnimation("Primary_Attack_Fast_A", 2);
+    controller->AddAnimation("Primary_Attack_Fast_B", 3);
+    controller->AddAnimation("Primary_Attack_Fast_C", 4);
+    controller->AddAnimation("Primary_Attack_Fast_D1_1", 5);
+    controller->AddAnimation("Ability_RMB_Bwd_0", 6);
+    controller->AddAnimation("Ability_RMB_Left_0", 7);
+    controller->AddAnimation("Ability_RMB_Right_0", 8);
+    controller->AddAnimation("Ability_RWB_Fwd_0", 9);
+    controller->AddAnimation("Hit_Combat_B", 10);
+    controller->AddAnimation("Hit_Combat_Death", 11);
+    controller->AddAnimation("Hit_Combat_F", 12);
+    controller->AddAnimation("Hit_Combat_L", 13);
+    controller->AddAnimation("Hit_Combat_R", 14);
+    controller->AddAnimation("Recall_0", 15);
+    controller->AddAnimation("Level_Start_Cut", 16);
+    controller->AddAnimation("Jog_Bwd", 17);
+    controller->AddAnimation("Jog_Left", 18);
+    controller->AddAnimation("Jog_Right", 19);
+    controller->AddAnimation("Rush_Attack_Fast_A", 20);
+    controller->AddAnimation("Rush_Attack_Fast_B", 21);
+    controller->AddAnimation("Rush_Attack_Fast_C", 22);
+    controller->AddAnimation("Rush_Attack_Fast_End", 23);
+    controller->AddAnimation("Rush_Attack_Fast_D", 24);
+    controller->AddAnimation("Walk_Fwd", 25);
+    controller->AddAnimation("Get_Up", 26);
+    controller->AddAnimation("Hit_Large_KnockBack", 27);
+    controller->AddAnimation("Emote_Win", 28);
+    controller->AddAnimation("Walk_Fwd_Stop_Fast", 29);
+    controller->AddAnimation("Result_Recall", 30);
+    controller->AddAnimation("Emote_Phase2", 31);
+    controller->AddAnimation("Standing", 32);
+    controller->SetRemoveRootTranslationFromPose("Hit_Large_KnockBack", true);
+
+    controller->AddLocomotionBlendAnimation("Jog_Fwd", 0.0f, 0.0f);
+    controller->AddLocomotionBlendAnimation("Jog_Right", 90.0f, 0.464f);
+    controller->AddLocomotionBlendAnimation("Jog_Bwd", 180.0f, 0.0f);
+    controller->AddLocomotionBlendAnimation("Jog_Left", -90.0f, 0.5f);
+
+    std::string name = GetName();
+    // アニメーションコントローラーのオーナーの名前を設定する
+    controller->SetOwnerName(name);
+    // 全てのNotifyAssetsをロードする
+    controller->LoadAllNotifyAssets(name);
+    // アニメーションコントローラーを character に追加
+    this->AddBodyAnimationController(controller);
+}
+
+void Player::CreateUI()
+{
+    // UIの生成
+    auto uiManager = GetOwnerScene()->GetUIManager();
+
+    // 低HPの時に表示するビネットテクスチャ
+    {
+        lowHpVignetteImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/hp_low.png", "LowHpVignette");
+        lowHpVignetteImageComponent->SetWorldPosition({ 960.0f, 540.0f });
+        lowHpVignetteImageComponent->SetSize({ 1920.0f, 1080.0f });
+        lowHpVignetteImageComponent->SetPivot({ 0.5f, 0.5f });
+        lowHpVignetteImageComponent->SetColor(CoreColor{ 1.0f, 0.12f, 0.08f, 0.0f });
+        lowHpVignetteImageComponent->SetVisible(false);
+        lowHpVignetteImageComponent->zOrder = 100;
+        uiManager->Add(lowHpVignetteImageComponent);
+    }
+
+    // ラッシュガイドUIの生成
+    {
+        rushGuideImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_x_a_b.png", "RushGuide");
+        rushGuideImageComponent->SetWorldPosition(rushGuidePosition);
+        rushGuideImageComponent->SetScale(rushGuideScale);
+        rushGuideImageComponent->SetSize(rushGuideSize);
+        rushGuideImageComponent->SetPivot({ 0.5f, 0.5f });
+        rushGuideImageComponent->SetVisible(false);
+        uiManager->Add(rushGuideImageComponent);
+
+        rushButtonImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_y.png", "RushY");
+        rushButtonImageComponent->SetWorldPosition(rushButtonPosition);
+        rushButtonImageComponent->SetScale({ rushButtonBaseScale.x * 0.8f,rushButtonBaseScale.y * 0.8f });
+        rushButtonImageComponent->SetSize(rushButtonSize);
+        rushButtonImageComponent->SetPivot({ 0.5f, 0.5f });
+        rushButtonImageComponent->SetVisible(false);
+        uiManager->Add(rushButtonImageComponent);
+
+        rushWordImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/Rush/rush_word.png", "RushWord");
+        rushWordImageComponent->SetWorldPosition(rushWordPosition);
+        rushWordImageComponent->SetScale(rushWordScale);
+        rushWordImageComponent->SetSize(rushWordSize);
+        rushWordImageComponent->SetPivot({ 0.5f, 0.5f });
+        rushWordImageComponent->SetVisible(false);
+        uiManager->Add(rushWordImageComponent);
+    }
+
+    // 敵がカメラ外に行ったときに表示するロックオン補助UI
+    {
+        lockOnGuideArrowImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/LT_arrow.png", "LockOnGuideArrow");
+        lockOnGuideArrowImageComponent->SetSize(lockOnGuideArrowSize);
+        lockOnGuideArrowImageComponent->SetScale(lockOnGuideArrowBaseScale);
+        lockOnGuideArrowImageComponent->SetPivot({ 0.5f, 0.5f });
+        lockOnGuideArrowImageComponent->SetVisible(false);
+        lockOnGuideArrowImageComponent->zOrder = 20;
+        uiManager->Add(lockOnGuideArrowImageComponent);
+
+        lockOnGuideButtonImageComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/LT_button.png", "LockOnGuideButton");
+        lockOnGuideButtonImageComponent->SetSize(lockOnGuideButtonSize);
+        lockOnGuideButtonImageComponent->SetScale(lockOnGuideButtonBaseScale);
+        lockOnGuideButtonImageComponent->SetPivot({ 0.5f, 0.5f });
+        lockOnGuideButtonImageComponent->SetVisible(false);
+        lockOnGuideButtonImageComponent->zOrder = 21;
+        uiManager->Add(lockOnGuideButtonImageComponent);
+
+        // ロックオンガイドのキーボード用のテクスチャ
+        lockOnGuideButtonKeyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/LT_button.png");
+        // ロックオンガイドのコントローラー用のテクスチャ
+        lockOnGuideButtonControllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), L"./Data/Textures/UI/Q_button.png");
+
+    }
+
+    // 操作説明UIを入れる
+    {
+        const auto uiManager = GetOwnerScene()->GetUIManager();
+        constexpr std::array<const char*, static_cast<size_t>(OperationGuideItem::Count)> texturePaths =
+        {
+            "./Data/Textures/UI/operate_L.png", "./Data/Textures/UI/operate_LT.png",
+            "./Data/Textures/UI/operate_Y.png", "./Data/Textures/UI/operate_X.png",
+            "./Data/Textures/UI/operate_R.png",
+        };
+        constexpr std::array<const char*, static_cast<size_t>(OperationGuideItem::Count)> names =
+        {
+            "OperationGuideL", "OperationGuideLT", "OperationGuideY", "OperationGuideX", "OperationGuideR",
+        };
+
+        constexpr std::array<const wchar_t*, static_cast<size_t>(OperationGuideItem::Count)> controllerTexturePaths =
+        {
+            L"./Data/Textures/UI/operate_L.png", L"./Data/Textures/UI/operate_LT.png",
+            L"./Data/Textures/UI/operate_Y.png", L"./Data/Textures/UI/operate_X.png",
+            L"./Data/Textures/UI/operate_R.png",
+        };
+
+        constexpr std::array<const wchar_t*, static_cast<size_t>(OperationGuideItem::Count)> keyboardTexturePaths =
+        {
+            L"./Data/Textures/UI/operate_wasd.png", L"./Data/Textures/UI/operate_q.png",
+            L"./Data/Textures/UI/operate_mouseRight.png", L"./Data/Textures/UI/operate_space.png",
+            L"./Data/Textures/UI/operate_mouseMove.png",
+        };
+
+        constexpr std::array<DirectX::XMFLOAT2, static_cast<size_t>(OperationGuideItem::Count)> positions =
+        {
+            DirectX::XMFLOAT2{ 844.7f, 1015.0f }, DirectX::XMFLOAT2{ 926.6f, 1013.0f },
+            DirectX::XMFLOAT2{ 999.5f, 1011.0f }, DirectX::XMFLOAT2{ 1068.6f, 1010.0f },
+            DirectX::XMFLOAT2{ 1143.2f, 1013.0f },
+        };
+        constexpr std::array<DirectX::XMFLOAT2, static_cast<size_t>(OperationGuideItem::Count)> sizes =
+        {
+            DirectX::XMFLOAT2{ 178.0f, 258.0f }, DirectX::XMFLOAT2{ 345.0f, 270.0f },
+            DirectX::XMFLOAT2{ 184.0f, 279.0f }, DirectX::XMFLOAT2{ 182.0f, 271.0f },
+            DirectX::XMFLOAT2{ 233.0f, 249.0f },
+        };
+        for (size_t index = 0; index < operationGuideItems.size(); ++index)
+        {
+            auto& item = operationGuideItems[index];
+            item.controllerTex = std::make_shared<Sprite>(Graphics::GetDevice(), controllerTexturePaths[index]);
+            item.keyboardTex = std::make_shared<Sprite>(Graphics::GetDevice(), keyboardTexturePaths[index]);
+            item.position = positions[index];
+            item.baseScale = { 0.35f, 0.35f };
+            item.visible = index == static_cast<size_t>(OperationGuideItem::L) || index == static_cast<size_t>(OperationGuideItem::R);
+            item.learned = false;
+            item.animationTimer = 0.0f;
+            item.image = std::make_shared<UIImageComponent>(texturePaths[index], names[index]);
+            item.image->SetWorldPosition(item.position);
+            item.image->SetSize(sizes[index]);
+            item.image->SetScale(item.baseScale);
+            item.image->SetPivot({ 0.5f, 0.5f });
+            item.image->SetVisible(false);
+            uiManager->Add(item.image);
+        }
+        RefreshOperationGuideUIVisibility();
+    }
+
+    // Hpバー後ろ
+    const DirectX::XMFLOAT2 hpBarPosition = { 110.0f, 88.0f };
+    const DirectX::XMFLOAT2 hpIconPosition = { 50.0f, 75.0f };
+    const DirectX::XMFLOAT2 hpBarPivot = { 0.0f, 0.5f };
+    const DirectX::XMFLOAT2 hpBarScale = { 0.37f, 0.37f };
+
+    auto hpBackgroundUiComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/HpBar/player_hp_background.png", "PlayerHpBackground");
+    hpBackgroundUiComponent->SetWorldPosition(hpBarPosition);
+    hpBackgroundUiComponent->SetSize({ 891.0f, 26.0f });
+    hpBackgroundUiComponent->SetPivot(hpBarPivot);
+    hpBackgroundUiComponent->SetScale(hpBarScale);
+    hpBackgroundUiComponent->SetColor(CoreColor::White);
+    hpBackgroundUiComponent->zOrder = 10;
+    uiManager->Add(hpBackgroundUiComponent);
+
+    hpDelayedFillUiComponent = std::make_shared<UIGaugeFillComponent>("./Data/Textures/UI/HpBar/player_hp_fill.png", "PlayerHpDelayedFill");
+    hpDelayedFillUiComponent->SetWorldPosition(hpBarPosition);
+    hpDelayedFillUiComponent->SetSize({ 889.0f, 22.0f });
+    hpDelayedFillUiComponent->SetPivot(hpBarPivot);
+    hpDelayedFillUiComponent->SetScale(hpBarScale);
+    hpDelayedFillUiComponent->SetColor(playerHpDelayedColor);
+    hpDelayedFillUiComponent->zOrder = 11;
+    hpDelayedFillUiComponent->SetValue(delayedHp, static_cast<float>(maxHp));
+    uiManager->Add(hpDelayedFillUiComponent);
+
+    hpCurrentFillUiComponent = std::make_shared<UIGaugeFillComponent>("./Data/Textures/UI/HpBar/player_hp_fill.png", "PlayerHpCurrentFill");
+    hpCurrentFillUiComponent->SetWorldPosition(hpBarPosition);
+    hpCurrentFillUiComponent->SetSize({ 889.0f, 22.0f });
+    hpCurrentFillUiComponent->SetPivot(hpBarPivot);
+    hpCurrentFillUiComponent->SetScale(hpBarScale);
+    hpCurrentFillUiComponent->SetColor(playerHpCurrentColor);
+    hpCurrentFillUiComponent->zOrder = 12;
+    hpCurrentFillUiComponent->SetValue(static_cast<float>(hp), static_cast<float>(maxHp));
+    uiManager->Add(hpCurrentFillUiComponent);
+
+    auto hpFrameUiComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/HpBar/player_hp_frame.png", "PlayerHpFrame");
+    hpFrameUiComponent->SetWorldPosition(hpBarPosition);
+    hpFrameUiComponent->SetSize({ 897.0f, 32.0f });
+    hpFrameUiComponent->SetPivot(hpBarPivot);
+    hpFrameUiComponent->SetScale(hpBarScale);
+    hpFrameUiComponent->SetColor(CoreColor::White);
+    hpFrameUiComponent->zOrder = 15;
+    uiManager->Add(hpFrameUiComponent);
+
+    auto hpIconUiComponent = std::make_shared<UIImageComponent>("./Data/Textures/UI/HpBar/player_hp_icon.png", "PlayerHpIcon");
+    hpIconUiComponent->SetWorldPosition(hpIconPosition);
+    hpIconUiComponent->SetSize({ 54.0f, 55.0f });
+    hpIconUiComponent->SetPivot({ 0.0f, 0.5f });
+    hpIconUiComponent->SetScale({ 1.4f, 1.4f });
+    hpIconUiComponent->SetColor(CoreColor::White);
+    hpIconUiComponent->zOrder = 16;
+    uiManager->Add(hpIconUiComponent);
+
+    hpBarUiComponents =
+    {
+        hpBackgroundUiComponent,
+        hpDelayedFillUiComponent,
+        hpCurrentFillUiComponent,
+        hpFrameUiComponent,
+        hpIconUiComponent,
+    };
+}
+
 void Player::UpdateRushPromptUI()
 {
-    if (!rushGuideImageComponent || !rushButtonImageComponent ||
-        !rushWordImageComponent)
+    if (!rushGuideImageComponent || !rushButtonImageComponent || !rushWordImageComponent)
     {
         return;
     }
@@ -3027,12 +3083,8 @@ void Player::UpdateRushPromptUI()
     {
         constexpr float duration = 0.10f;
         const float time = std::clamp(rushPromptAnimationTimer, 0.0f, duration);
-        buttonAnimationScale = std::clamp(
-            Easing::OutBack(time, duration, 1.0f, 1.15f, 0.8f),
-            0.8f, 1.15f);
-        wordAnimationScale = std::clamp(
-            Easing::OutBack(time, duration, 1.0f, 1.08f, 0.9f),
-            0.9f, 1.08f);
+        buttonAnimationScale = std::clamp(Easing::OutBack(time, duration, 1.0f, 1.15f, 0.8f), 0.8f, 1.15f);
+        wordAnimationScale = std::clamp(Easing::OutBack(time, duration, 1.0f, 1.08f, 0.9f), 0.9f, 1.08f);
         if (rushPromptAnimationTimer >= duration)
         {
             rushPromptAnimationPhase = RushPromptAnimationPhase::AppearSettle;
@@ -3248,9 +3300,9 @@ void Player::HideAndResetLockOnGuideUI()
 
 void Player::UpdateOperationGuideUI()
 {
-    const float deltaTime = (std::max)(0.0f, Time::UnscaledDeltaTime());
+    const float deltaTime = Time::UnscaledDeltaTime();
     const float amplitude = std::clamp(operationGuidePulseAmplitude, 0.0f, 1.0f);
-    const float speed = (std::max)(0.0f, operationGuidePulseSpeed);
+    const float speed = operationGuidePulseSpeed;
     const auto stickWasUsed = [](const DirectX::XMFLOAT2& stick)
         {
             constexpr float threshold = 0.20f;
@@ -3282,6 +3334,36 @@ void Player::UpdateOperationGuideUI()
         item.image->SetScale({ item.baseScale.x * pulseScale, item.baseScale.y * pulseScale });
     }
     RefreshOperationGuideUIVisibility();
+}
+
+// 操作ガイドの表示をキーボードとコントローラーで分ける
+void Player::SwitchGuideUIKeyboardAndController() const
+{
+    bool isController = InputSystem::IsGamepadConnected();
+    for (auto& item : operationGuideItems)
+    {
+        if (!item.image)
+            continue;
+        if (isController)
+        {
+            item.image->SetTexture(item.controllerTex);
+        }
+        else
+        {
+            item.image->SetTexture(item.keyboardTex);
+        }
+    }
+    if (isController)
+    {
+        // ロックオンのガイドのUI
+        lockOnGuideButtonImageComponent->SetTexture(lockOnGuideButtonControllerTex);
+    }
+    else
+    {
+        // ロックオンのガイドのUI
+        lockOnGuideButtonImageComponent->SetTexture(lockOnGuideButtonKeyboardTex);
+    }
+
 }
 
 // Hpバーの更新

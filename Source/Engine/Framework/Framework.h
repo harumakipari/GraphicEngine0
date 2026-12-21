@@ -160,10 +160,6 @@ public:
         case WM_CREATE:
             break;
         case WM_KEYDOWN:
-            if (wparam == VK_ESCAPE)
-            {
-                RequestExit();
-            }
             break;
         case WM_ENTERSIZEMOVE:
             tictoc.Stop();

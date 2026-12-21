@@ -272,7 +272,6 @@ public:
 		float maximumFrameSpeed = 0.0f;
 		bool roomBoundaryBlocked = false;
 		bool sweepBlocked = false;
-		const char* endReason = nullptr;
 	};
 
 	struct StrafeDebugRuntime
@@ -284,7 +283,6 @@ public:
 		float configuredDuration = 0.0f;
 		float configuredSpeed = 0.0f;
 		float startingPlayerDistance = 0.0f;
-		const char* endReason = nullptr;
 	};
 
 	struct WeaponHitBoxPoints
